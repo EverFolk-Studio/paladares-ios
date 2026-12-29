@@ -9,7 +9,7 @@ struct PrivacyInfoSheet: View {
     @State private var exportURL: URL?
     @State private var spotlightEnabled: Bool = SpotlightIndexer.isEnabled
 
-    private let privacyPolicyURL = URL(string: "https://github.com/EverFolk-Studio/paladar-ios/blob/main/PrivacyPolicy.md")!
+    private let privacyPolicyURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/PrivacyPolicy.md")!
 
     var body: some View {
         NavigationStack {
@@ -23,7 +23,7 @@ struct PrivacyInfoSheet: View {
                     }
 
                     Label {
-                        Text("Paladar no recopila analítica, no incluye rastreadores ni comparte datos con terceros.")
+                        Text("Paladares no recopila analítica, no incluye rastreadores ni comparte datos con terceros.")
                     } icon: {
                         Image(systemName: "hand.raised.fill")
                             .foregroundStyle(.green)
@@ -60,7 +60,7 @@ struct PrivacyInfoSheet: View {
                 }
 
                 Section("Información legal y versión") {
-                    LabeledContent("Aplicación", value: "Paladar")
+                    LabeledContent("Aplicación", value: "Paladares")
                     LabeledContent("Desarrollador", value: "EverFolk Studio")
                     LabeledContent(
                         "Versión",

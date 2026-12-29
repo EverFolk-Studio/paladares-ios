@@ -5,14 +5,14 @@ import SwiftUI
 private let appLogger = Logger(subsystem: "es.everfolkstudio.paladares", category: "AppInit")
 
 @main
-struct PaladarApp: App {
+struct PaladaresApp: App {
     private let modelContainer: ModelContainer
     @State private var locationProvider = UserLocationProvider()
 
     init() {
-        let schema = Schema(versionedSchema: PaladarSchemaV1.self)
+        let schema = Schema(versionedSchema: PaladaresSchemaV1.self)
         let cloudConfig = ModelConfiguration(
-            "PaladarStore",
+            "PaladaresStore",
             schema: schema,
             isStoredInMemoryOnly: false,
             cloudKitDatabase: .automatic
@@ -23,7 +23,7 @@ struct PaladarApp: App {
         } else {
             // Fallback to local-only persistence when CloudKit entitlements are not enabled (e.g., Personal Team / Simulator / CI).
             let localConfig = ModelConfiguration(
-                "PaladarLocalStore",
+                "PaladaresLocalStore",
                 schema: schema,
                 isStoredInMemoryOnly: false,
                 cloudKitDatabase: .none

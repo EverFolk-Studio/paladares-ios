@@ -1,4 +1,4 @@
-name: Paladar
+name: Paladares
 options:
   bundleIdPrefix: es.everfolkstudio.paladares
   developmentLanguage: es
@@ -18,35 +18,35 @@ settings:
     ENABLE_PREVIEWS: YES
 
 targets:
-  Paladar:
+  Paladares:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - path: Paladar
+      - path: Paladares
         excludes:
           - "App/Info.plist"
-          - "App/Paladar.entitlements"
+          - "App/Paladares.entitlements"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: es.everfolkstudio.paladares
-        PRODUCT_NAME: Paladar
+        PRODUCT_NAME: Paladares
         TARGETED_DEVICE_FAMILY: "1"
-        INFOPLIST_FILE: Paladar/App/Info.plist
+        INFOPLIST_FILE: Paladares/App/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         # Uncomment when using a paid Apple Developer Program account for CloudKit:
-        # CODE_SIGN_ENTITLEMENTS: Paladar/App/Paladar.entitlements
+        # CODE_SIGN_ENTITLEMENTS: Paladares/App/Paladares.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
-  PaladarTests:
+  PaladaresTests:
     type: bundle.unit-test
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - path: PaladarTests
+      - path: PaladaresTests
     dependencies:
-      - target: Paladar
+      - target: Paladares
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: es.everfolkstudio.paladares.tests

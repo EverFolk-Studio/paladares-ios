@@ -2,10 +2,10 @@ import CoreLocation
 import Foundation
 import SwiftData
 import Testing
-@testable import Paladar
+@testable import Paladares
 
-@Suite("Paladar Domain & Persistence Tests")
-struct PaladarTests {
+@Suite("Paladares Domain & Persistence Tests")
+struct PaladaresTests {
     @Test("Restaurant exposes typed verdict, price range, and coordinate")
     func restaurantComputedProperties() {
         let restaurant = Restaurant(
@@ -124,8 +124,8 @@ struct PaladarTests {
 
     @Test("Restaurant.safeWebsiteURL enforces HTTPS and rejects unsafe schemes")
     func safeWebsiteURLValidation() {
-        let httpsPlace = Restaurant(name: "A", websiteURL: "https://paladar.app")
-        #expect(httpsPlace.safeWebsiteURL?.absoluteString == "https://paladar.app")
+        let httpsPlace = Restaurant(name: "A", websiteURL: "https://paladares.app")
+        #expect(httpsPlace.safeWebsiteURL?.absoluteString == "https://paladares.app")
 
         let httpPlace = Restaurant(name: "B", websiteURL: "http://example.com")
         #expect(httpPlace.safeWebsiteURL?.absoluteString == "https://example.com")
@@ -139,7 +139,7 @@ struct PaladarTests {
         let noHost = Restaurant(name: "E", websiteURL: "https:///path")
         #expect(noHost.safeWebsiteURL == nil)
 
-        let embeddedCreds = Restaurant(name: "F", websiteURL: "https://user:pass@paladar.app")
+        let embeddedCreds = Restaurant(name: "F", websiteURL: "https://user:pass@paladares.app")
         #expect(embeddedCreds.safeWebsiteURL == nil)
 
         let noDotHost = Restaurant(name: "G", websiteURL: "https://intranet")
@@ -213,7 +213,7 @@ struct PaladarTests {
 
     @MainActor
     private func makeInMemoryContainer() throws -> ModelContainer {
-        let schema = Schema(versionedSchema: PaladarSchemaV1.self)
+        let schema = Schema(versionedSchema: PaladaresSchemaV1.self)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, configurations: [config])
     }

@@ -31,7 +31,7 @@ struct ExportedRestaurant: Codable, Sendable {
 /// Generates a protected JSON backup file in the temporary directory for sharing/exporting.
 enum RestaurantExporter {
     static var backupFileURL: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("paladar-backup.json")
+        FileManager.default.temporaryDirectory.appendingPathComponent("paladares-backup.json")
     }
 
     @MainActor

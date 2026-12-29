@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Airy apricot, sage, and cool-mist background for Paladar's Liquid Glass theme.
+/// Airy apricot, sage, and cool-mist background for Paladares's Liquid Glass theme.
 struct LiquidGlassBackground: View {
     @Environment(\.colorScheme) private var colorScheme
 

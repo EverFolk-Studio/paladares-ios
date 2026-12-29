@@ -88,7 +88,7 @@ struct RestaurantListView: View {
                 .padding(.vertical, 8)
             }
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
-            .navigationTitle("Paladar")
+            .navigationTitle("Paladares")
             .searchable(text: filterBinding.searchText, prompt: "Nombre, barrio, cocina o plato")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

@@ -3,8 +3,8 @@ import Foundation
 
 /// Indexes saved restaurants in iOS Spotlight so users can find them from the home screen search.
 enum SpotlightIndexer {
-    private static let domainIdentifier = "com.paladar.restaurants"
-    static let preferenceKey = "paladar.spotlightIndexingEnabled"
+    private static let domainIdentifier = "es.everfolkstudio.paladares.restaurants"
+    static let preferenceKey = "paladares.spotlightIndexingEnabled"
 
     static var isEnabled: Bool {
         if UserDefaults.standard.object(forKey: preferenceKey) == nil {

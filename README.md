@@ -1,16 +1,16 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/EverFolk-Studio/paladar-ios/main/assets/banner.png" alt="paladar-ios" width="100%" />
+  <img src="https://raw.githubusercontent.com/EverFolk-Studio/paladares-ios/main/assets/banner.png" alt="paladares-ios" width="100%" />
 </div>
 
 <div align="center">
 
-<img src="Paladar/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Paladar App Icon" width="112" style="border-radius: 24px;" />
+<img src="Paladares/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Paladares App Icon" width="112" style="border-radius: 24px;" />
 
-# Paladar
+# Paladares
 
 **Diario gastronómico privado para iPhone: recuerda cada restaurante que visitas, qué pedir y si merece la pena repetir.**
 
-[![iOS CI](https://github.com/EverFolk-Studio/paladar-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/EverFolk-Studio/paladar-ios/actions/workflows/ci.yml)
+[![iOS CI](https://github.com/EverFolk-Studio/paladares-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/EverFolk-Studio/paladares-ios/actions/workflows/ci.yml)
 ![Swift 6.0](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)
 ![iOS 17.0+](https://img.shields.io/badge/iOS-17.0%2B-000000?logo=apple&logoColor=white)
 ![SwiftData](https://img.shields.io/badge/Persistence-SwiftData-2563EB)
@@ -28,7 +28,7 @@
 - **Diseño Apple Wallet + Liquid Glass:** Tarjetas apiladas por valoración, cabecera bento con estadísticas interactivas, soporte completo de Modo Oscuro y selector aleatorio **¿Dónde vamos hoy?**.
 - **Búsqueda y mapa con MapKit:** Autocompletado de restaurantes en Apple Maps sesgado por proximidad (`25 km`), pines por valoración con `UserAnnotation`, llamada directa (`tel:`), web (`HTTPS`) y ruta en Apple Maps.
 - **Filtros avanzados y CoreSpotlight:** Filtra por valoración, tipo de cocina, rango de precio (`€` – `€€€€`), barrio o plato favorito, y abre fichas directamente desde Spotlight (con interruptor de privacidad para desactivarlo).
-- **Fotos y copia de seguridad:** Compresión JPEG optimizada con `ImageIO` y exportación completa a JSON (`paladar-backup.json`) protegida en disco.
+- **Fotos y copia de seguridad:** Compresión JPEG optimizada con `ImageIO` y exportación completa a JSON (`paladares-backup.json`) protegida en disco.
 
 ---
 
@@ -47,15 +47,15 @@
 ## 🧱 Arquitectura del Proyecto
 
 ```text
-Paladar/
-├── Paladar/
+Paladares/
+├── Paladares/
 │   ├── App/
-│   │   ├── PaladarApp.swift          # Inicialización SwiftData + FileProtectionComplete
+│   │   ├── PaladaresApp.swift        # Inicialización SwiftData + FileProtectionComplete
 │   │   ├── Info.plist                # Metadatos y permisos When-In-Use
 │   │   ├── PrivacyInfo.xcprivacy     # Privacy Manifest (UserDefaults CA92.1)
-│   │   └── Paladar.entitlements      # Plantilla opcional para CloudKit
+│   │   └── Paladares.entitlements    # Plantilla opcional para CloudKit
 │   ├── Models/
-│   │   ├── PaladarSchema.swift       # VersionedSchema (v1.0.0)
+│   │   ├── PaladaresSchema.swift     # VersionedSchema (v1.0.0)
 │   │   ├── Restaurant.swift          # Modelo principal + validación HTTPS / E.164
 │   │   └── VisitLog.swift            # Historial de visitas por restaurante
 │   ├── Services/
@@ -65,7 +65,7 @@ Paladar/
 │   │   ├── RestaurantFilter.swift    # Filtrado y ordenación pura testada
 │   │   └── SpotlightIndexer.swift    # Indexación CoreSpotlight opcional
 │   └── Views/                        # Vistas SwiftUI + tema Liquid Glass
-├── PaladarTests/                     # Suite Swift Testing (9 tests unitarios)
+├── PaladaresTests/                   # Suite Swift Testing (14 tests unitarios)
 ├── docs/                             # Sitio estático GitHub Pages (CSP estricta)
 └── project.yml                       # Fuente única de verdad (XcodeGen)
 ```
@@ -90,17 +90,17 @@ Paladar/
 
 ### En local
 ```bash
-git clone https://github.com/EverFolk-Studio/paladar-ios.git
-cd paladar-ios
+git clone https://github.com/EverFolk-Studio/paladares-ios.git
+cd paladares-ios
 xcodegen generate
-open Paladar.xcodeproj
+open Paladares.xcodeproj
 ```
 
 ### Ejecutar la suite de tests
 ```bash
 xcodebuild test \
-  -project Paladar.xcodeproj \
-  -scheme Paladar \
+  -project Paladares.xcodeproj \
+  -scheme Paladares \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
   CODE_SIGNING_ALLOWED=NO
 ```
@@ -110,7 +110,7 @@ xcodebuild test \
 ## 🔒 Privacidad y Seguridad
 
 - **100 % privada:** Tus restaurantes, notas y fotos se almacenan localmente en tu dispositivo con `NSFileProtectionComplete`.
-- **Cero rastreo:** Sin analítica, sin SDKs de terceros ni publicidad ([PrivacyPolicy.md](PrivacyPolicy.md) · [PrivacyInfo.xcprivacy](Paladar/App/PrivacyInfo.xcprivacy)).
+- **Cero rastreo:** Sin analítica, sin SDKs de terceros ni publicidad ([PrivacyPolicy.md](PrivacyPolicy.md) · [PrivacyInfo.xcprivacy](Paladares/App/PrivacyInfo.xcprivacy)).
 - **Validación estricta:** Conversión automática a `HTTPS` rechazando credenciales embebidas, validación E.164 en teléfonos y exportación temporal cifrada con borrado automático al cerrar la hoja de privacidad.
 
 ---
