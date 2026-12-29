@@ -39,7 +39,7 @@
 	<key>GITHUB_TOKEN_EXCHANGE_URL</key>
 	<string>$(GITHUB_TOKEN_EXCHANGE_URL)</string>
 	<key>CFBundleVersion</key>
-	<string>16</string>
+	<string>17</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
