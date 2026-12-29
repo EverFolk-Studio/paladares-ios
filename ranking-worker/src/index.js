@@ -1,5 +1,6 @@
 const VALID_VERDICTS = new Set(["repeat", "want_to_try", "disliked", "liked"]);
 const PLACE_KEY_REGEX = /^[a-zA-Z0-9._:-]{4,80}$/;
+const VOTER_TOKEN_REGEX = /^[A-Za-z0-9_-]{32,128}$/;
 const MAX_BODY_BYTES = 4096;
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_WRITE_REQ = 30;
@@ -166,7 +167,7 @@ export default {
           !PLACE_KEY_REGEX.test(placeKey) ||
           !name ||
           !VALID_VERDICTS.has(verdict) ||
-          voterToken.length < 16 ||
+          !VOTER_TOKEN_REGEX.test(voterToken) ||
           !validCoordinates
         ) {
           return jsonResponse({ error: "invalid_payload" }, 400);
@@ -180,9 +181,8 @@ export default {
             `INSERT INTO places (place_key, name, neighborhood, cuisine, latitude, longitude, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(place_key) DO UPDATE SET
-               name = excluded.name,
-               neighborhood = CASE WHEN excluded.neighborhood != '' THEN excluded.neighborhood ELSE places.neighborhood END,
-               cuisine = CASE WHEN excluded.cuisine != '' THEN excluded.cuisine ELSE places.cuisine END,
+               neighborhood = CASE WHEN places.neighborhood = '' THEN excluded.neighborhood ELSE places.neighborhood END,
+               cuisine = CASE WHEN places.cuisine = '' THEN excluded.cuisine ELSE places.cuisine END,
                updated_at = excluded.updated_at`
           ).bind(placeKey, name, neighborhood, cuisine, latitude, longitude, now),
 
@@ -210,7 +210,7 @@ export default {
       // DELETE /vote
       const placeKey = cleanText(body?.placeKey, 80);
       const voterToken = cleanText(body?.voterToken, 128);
-      if (!PLACE_KEY_REGEX.test(placeKey) || voterToken.length < 16) {
+      if (!PLACE_KEY_REGEX.test(placeKey) || !VOTER_TOKEN_REGEX.test(voterToken)) {
         return jsonResponse({ error: "invalid_payload" }, 400);
       }
 
