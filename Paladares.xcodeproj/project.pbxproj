@@ -50,6 +50,7 @@
 		A31697F2DF1B108E2A4FA835 /* VisitLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C68B1FACC546B81426CBD06 /* VisitLog.swift */; };
 		ACDCAF6BD6F302888A4E0C91 /* PaladaresWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CE67F74091C73418FC6614C /* PaladaresWidget.swift */; };
 		AEBBB635EA0E87CA81445B6E /* RestaurantFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D476DB48DC0E9076A20FB0FF /* RestaurantFormView.swift */; };
+		B16796C5EE06F3EC3813946D /* DataLifecycleModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B81C89DC4CB5ADAEA62AFF1A /* DataLifecycleModule.swift */; };
 		B255676F41360FD9995FA1A4 /* PaladaresShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 825B57C44537CD5A649D17F4 /* PaladaresShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B5F66B13DD6DCD31CE13C910 /* RoutesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFD6165B1942C70C8B43452 /* RoutesView.swift */; };
 		B757BE609EFAF2BCE68F27C7 /* PrivacyInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF9CD907FB14D6F665DAD7 /* PrivacyInfoSheet.swift */; };
@@ -149,6 +150,7 @@
 		A6B7D995339932E84680F429 /* WidgetSnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotStore.swift; sourceTree = "<group>"; };
 		B24D09E8D4DD3B3401B8DE76 /* PaladaresIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresIntents.swift; sourceTree = "<group>"; };
 		B668E3DC99A063C952767FD4 /* Paladares.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Paladares.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B81C89DC4CB5ADAEA62AFF1A /* DataLifecycleModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataLifecycleModule.swift; sourceTree = "<group>"; };
 		B877B86BBA4E89EF5B18A431 /* PlaceSearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchEngine.swift; sourceTree = "<group>"; };
 		D34288C128B43D60EF9D5592 /* PaladaresSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresSchema.swift; sourceTree = "<group>"; };
 		D476DB48DC0E9076A20FB0FF /* RestaurantFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantFormView.swift; sourceTree = "<group>"; };
@@ -259,6 +261,7 @@
 				D5542A94A95724F496304005 /* AnalyticsService.swift */,
 				8596EAE53DD39879105241BE /* AuthSessionStore.swift */,
 				30632A2505427E13A8E8C04A /* CloudMigrationService.swift */,
+				B81C89DC4CB5ADAEA62AFF1A /* DataLifecycleModule.swift */,
 				4164F9414F047F7F2BAAA3AC /* DiagnosticsMonitor.swift */,
 				4D47DC5A8AC68F066A19611F /* DirectionsService.swift */,
 				A10BDED8B5B0E183248A47BD /* DisplayFormatters.swift */,
@@ -480,6 +483,7 @@
 				1F6F9727FE12874285AD604A /* BentoStatsHeader.swift in Sources */,
 				F67EE3409509429C74172E01 /* CloudMigrationService.swift in Sources */,
 				4D0C5804306412B8DBA84A8B /* ContentView.swift in Sources */,
+				B16796C5EE06F3EC3813946D /* DataLifecycleModule.swift in Sources */,
 				0A978A7C16DB0B0488AE99A9 /* DiagnosticsMonitor.swift in Sources */,
 				25D70271034C9426DAD6E7EE /* DirectionsService.swift in Sources */,
 				706C66247A6D20FA37BC39C0 /* DisplayFormatters.swift in Sources */,

@@ -902,4 +902,25 @@ struct FeatureEnhancementsTests {
         let ninetyOneDaysLater = now.addingTimeInterval(91 * 24 * 60 * 60)
         #expect(manager.shouldRequestReview(restaurantCount: 5, visitCount: 4, now: ninetyOneDaysLater) == true)
     }
+
+    @Test("DataLifecycleModule wipes SwiftData records and resets lifecycle state")
+    @MainActor
+    func dataLifecycleWipeRemovesAllLocalData() async throws {
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+        let store = RestaurantStore(modelContext: context)
+
+        _ = try store.saveRestaurant(RestaurantDraft(name: "Local Uno", verdict: .repeatVisit))
+        RankingService.setParticipationEnabled(true)
+
+        let state = try await DataLifecycleModule.wipeAllLocalData(modelContext: context)
+        let remainingRestaurants = try context.fetch(FetchDescriptor<Restaurant>())
+        let remainingVisits = try context.fetch(FetchDescriptor<VisitLog>())
+
+        #expect(remainingRestaurants.isEmpty)
+        #expect(remainingVisits.isEmpty)
+        #expect(state.rankingEnabled == false)
+        #expect(state.reminderEnabled == false)
+        #expect(state.proximityEnabled == false)
+    }
 }

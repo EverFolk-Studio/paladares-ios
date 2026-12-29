@@ -41,7 +41,7 @@ struct PrivacyInfoSheet: View {
                 }
             }
             .task(id: restaurants.count) {
-                exportURL = restaurants.isEmpty ? nil : RestaurantExporter.exportJSON(from: restaurants)
+                exportURL = DataLifecycleModule.exportBackup(from: restaurants)
             }
             .task {
                 if tipJar.products.isEmpty && !tipJar.isLoading {
@@ -49,7 +49,7 @@ struct PrivacyInfoSheet: View {
                 }
             }
             .onDisappear {
-                RestaurantExporter.cleanupBackupFile()
+                DataLifecycleModule.cleanupBackupPreview()
             }
             .confirmationDialog(
                 "¿Borrar todos tus datos locales?",
@@ -116,14 +116,14 @@ struct PrivacyInfoSheet: View {
                 Label("Indexar en búsqueda Spotlight", systemImage: "magnifyingglass")
             }
             .onChange(of: spotlightEnabled) { _, newValue in
-                SpotlightIndexer.setEnabled(newValue, restaurants: restaurants)
+                DataLifecycleModule.setSpotlightEnabled(newValue, restaurants: restaurants)
             }
 
             Toggle(isOn: $rankingEnabled) {
                 Label("Clasificación global anónima", systemImage: "trophy")
             }
             .onChange(of: rankingEnabled) { _, newValue in
-                RankingService.setParticipationEnabled(newValue)
+                DataLifecycleModule.setRankingEnabled(newValue)
             }
 
             Toggle(isOn: $reminderEnabled) {
@@ -131,7 +131,10 @@ struct PrivacyInfoSheet: View {
             }
             .onChange(of: reminderEnabled) { _, newValue in
                 Task {
-                    let finalState = await ReminderService.setEnabled(newValue, restaurants: restaurants)
+                    let finalState = await DataLifecycleModule.setWeeklyRemindersEnabled(
+                        newValue,
+                        restaurants: restaurants
+                    )
                     if finalState != newValue {
                         reminderEnabled = finalState
                     }
@@ -146,7 +149,7 @@ struct PrivacyInfoSheet: View {
                     if newValue {
                         locationProvider.requestPermissionIfNeeded()
                     }
-                    let finalState = await ProximityReminderService.shared.setEnabled(
+                    let finalState = await DataLifecycleModule.setProximityRemindersEnabled(
                         newValue,
                         restaurants: restaurants,
                         around: locationProvider.currentCoordinate
@@ -351,35 +354,17 @@ struct PrivacyInfoSheet: View {
 
     @MainActor
     private func deleteAllLocalData() {
-        do {
-            let visits = try modelContext.fetch(FetchDescriptor<VisitLog>())
-            for visit in visits {
-                modelContext.delete(visit)
+        Task {
+            do {
+                let state = try await DataLifecycleModule.wipeAllLocalData(modelContext: modelContext)
+                exportURL = nil
+                spotlightEnabled = state.spotlightEnabled
+                rankingEnabled = state.rankingEnabled
+                reminderEnabled = state.reminderEnabled
+                proximityEnabled = state.proximityEnabled
+            } catch {
+                importAlertMessage = "No se pudieron borrar todos los datos locales. Inténtalo de nuevo."
             }
-            let allRestaurants = try modelContext.fetch(FetchDescriptor<Restaurant>())
-            for restaurant in allRestaurants {
-                modelContext.delete(restaurant)
-            }
-            try modelContext.save()
-        } catch {
-            importAlertMessage = "No se pudieron borrar todos los datos locales. Inténtalo de nuevo."
-        }
-
-        RestaurantExporter.cleanupExportedFiles()
-        exportURL = nil
-        SpotlightIndexer.removeAll()
-        RankingService.resetAnonymousVoterToken()
-        SharedInboxStore.clearAll()
-        RestaurantStore.syncWidgetSnapshot(from: modelContext)
-
-        spotlightEnabled = SpotlightIndexer.isEnabled
-        rankingEnabled = false
-        reminderEnabled = false
-        proximityEnabled = false
-
-        Task { @MainActor in
-            _ = await ReminderService.setEnabled(false, restaurants: [])
-            _ = await ProximityReminderService.shared.setEnabled(false, restaurants: [])
         }
     }
 
@@ -387,9 +372,12 @@ struct PrivacyInfoSheet: View {
         switch result {
         case let .success(urls):
             guard let url = urls.first else { return }
-            let store = RestaurantStore(modelContext: modelContext)
             do {
-                let count = try RestaurantExporter.importJSON(from: url, into: store, existing: restaurants)
+                let count = try DataLifecycleModule.importBackup(
+                    from: url,
+                    modelContext: modelContext,
+                    existing: restaurants
+                )
                 importAlertMessage = count == 0
                     ? "No se encontraron restaurantes nuevos que importar."
                     : "Se han importado \(count) restaurante(s) correctamente."
