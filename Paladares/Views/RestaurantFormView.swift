@@ -10,6 +10,7 @@ struct RestaurantFormView: View {
     @Query private var existingRestaurants: [Restaurant]
 
     let restaurant: Restaurant?
+    let sharedPlace: PendingSharedPlace?
 
     @State private var name: String = ""
     @State private var address: String = ""
@@ -49,8 +50,9 @@ struct RestaurantFormView: View {
         }
     }
 
-    init(restaurant: Restaurant? = nil) {
+    init(restaurant: Restaurant? = nil, sharedPlace: PendingSharedPlace? = nil) {
         self.restaurant = restaurant
+        self.sharedPlace = sharedPlace
         if let restaurant {
             _name = State(initialValue: restaurant.name)
             _address = State(initialValue: restaurant.address)
@@ -66,6 +68,11 @@ struct RestaurantFormView: View {
             _notes = State(initialValue: restaurant.notes)
             _lastVisitedAt = State(initialValue: restaurant.lastVisitedAt)
             _photoData = State(initialValue: restaurant.photoData)
+        } else if let sharedPlace {
+            _name = State(initialValue: sharedPlace.name)
+            _websiteURL = State(initialValue: sharedPlace.websiteURL)
+            _notes = State(initialValue: sharedPlace.notes)
+            _verdict = State(initialValue: .wantToTry)
         }
     }
 

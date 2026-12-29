@@ -1,14 +1,19 @@
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// In-app privacy, backup export, and app information sheet required for App Store Guideline 5.1.2.
+/// In-app privacy, backup export/import, and app information sheet required for App Store Guideline 5.1.2.
 struct PrivacyInfoSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Restaurant.name) private var restaurants: [Restaurant]
 
     @State private var exportURL: URL?
     @State private var spotlightEnabled: Bool = SpotlightIndexer.isEnabled
     @State private var rankingEnabled: Bool = RankingService.isParticipationEnabled
+    @State private var reminderEnabled: Bool = ReminderService.isEnabled
+    @State private var showingImporter = false
+    @State private var importAlertMessage: String?
 
     private let privacyPolicyURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/PrivacyPolicy.md")!
 
@@ -54,6 +59,18 @@ struct PrivacyInfoSheet: View {
                     .onChange(of: rankingEnabled) { _, newValue in
                         RankingService.setParticipationEnabled(newValue)
                     }
+
+                    Toggle(isOn: $reminderEnabled) {
+                        Label("Recordatorio semanal (Por probar)", systemImage: "bell.badge")
+                    }
+                    .onChange(of: reminderEnabled) { _, newValue in
+                        Task {
+                            let finalState = await ReminderService.setEnabled(newValue, restaurants: restaurants)
+                            if finalState != newValue {
+                                reminderEnabled = finalState
+                            }
+                        }
+                    }
                 }
 
                 Section("Copia de seguridad") {
@@ -64,6 +81,12 @@ struct PrivacyInfoSheet: View {
                     } else {
                         Label("Añade restaurantes para poder exportar", systemImage: "square.and.arrow.up")
                             .foregroundStyle(.secondary)
+                    }
+
+                    Button {
+                        showingImporter = true
+                    } label: {
+                        Label("Importar copia de seguridad (JSON)", systemImage: "square.and.arrow.down")
                     }
                 }
 
@@ -94,6 +117,39 @@ struct PrivacyInfoSheet: View {
             .onDisappear {
                 RestaurantExporter.cleanupBackupFile()
             }
+            .fileImporter(
+                isPresented: $showingImporter,
+                allowedContentTypes: [.json],
+                allowsMultipleSelection: false
+            ) { result in
+                handleImport(result)
+            }
+            .alert("Copia de seguridad", isPresented: Binding(
+                get: { importAlertMessage != nil },
+                set: { if !$0 { importAlertMessage = nil } }
+            )) {
+                Button("Aceptar", role: .cancel) { importAlertMessage = nil }
+            } message: {
+                Text(importAlertMessage ?? "")
+            }
+        }
+    }
+
+    private func handleImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case let .success(urls):
+            guard let url = urls.first else { return }
+            let store = RestaurantStore(modelContext: modelContext)
+            do {
+                let count = try RestaurantExporter.importJSON(from: url, into: store, existing: restaurants)
+                importAlertMessage = count == 0
+                    ? "No se encontraron restaurantes nuevos que importar."
+                    : "Se han importado \(count) restaurante(s) correctamente."
+            } catch {
+                importAlertMessage = error.localizedDescription
+            }
+        case let .failure(error):
+            importAlertMessage = error.localizedDescription
         }
     }
 }

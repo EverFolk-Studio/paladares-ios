@@ -212,13 +212,28 @@ struct RestaurantDetailView: View {
             }
             .buttonStyle(.bordered)
 
-            ShareLink(item: shareSummary) {
-                Label("Compartir", systemImage: "square.and.arrow.up")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .frame(maxWidth: .infinity)
+            if let shareImage = ShareCardRenderer.renderImage(for: restaurant) {
+                ShareLink(
+                    item: shareImage,
+                    subject: Text(restaurant.name),
+                    message: Text(shareSummary),
+                    preview: SharePreview(restaurant.name, image: shareImage)
+                ) {
+                    Label("Compartir", systemImage: "square.and.arrow.up")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            } else {
+                ShareLink(item: shareSummary) {
+                    Label("Compartir", systemImage: "square.and.arrow.up")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
             }
-            .buttonStyle(.bordered)
 
             if let phoneURL = restaurant.safePhoneURL {
                 Link(destination: phoneURL) {

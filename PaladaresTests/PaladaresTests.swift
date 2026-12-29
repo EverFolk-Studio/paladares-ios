@@ -514,4 +514,58 @@ struct PaladaresTests {
         #expect(decoded.entries(for: .wantToTry).first?.name == "Asador El Roble")
         #expect(decoded.entries(for: .disliked).first?.count == 3)
     }
+
+    @Test("RestaurantExporter imports JSON backup and skips duplicates")
+    @MainActor
+    func exporterImportsJSONAndSkipsDuplicates() throws {
+        let container = try makeInMemoryContainer()
+        let store = RestaurantStore(modelContext: container.mainContext)
+
+        let json = """
+        [
+          {
+            "id": "22222222-2222-2222-2222-222222222222",
+            "name": "Taberna Importada",
+            "address": "Calle Alcalá 10",
+            "neighborhood": "Centro",
+            "latitude": 40.418,
+            "longitude": -3.701,
+            "cuisine": "Española",
+            "verdict": "Repetiría",
+            "priceRange": "€€",
+            "favoriteDishes": "Bravas",
+            "notes": "Importado",
+            "phoneNumber": "",
+            "websiteURL": "",
+            "lastVisitedAt": "2026-12-01T12:00:00Z",
+            "visits": []
+          }
+        ]
+        """
+        let data = Data(json.utf8)
+        let first = try RestaurantExporter.importJSON(data: data, into: store, existing: [])
+        #expect(first == 1)
+
+        let fetched = try container.mainContext.fetch(FetchDescriptor<Restaurant>())
+        #expect(fetched.count == 1)
+        #expect(fetched.first?.verdict == .repeatVisit)
+
+        // Importing the same backup again must skip duplicates
+        let second = try RestaurantExporter.importJSON(data: data, into: store, existing: fetched)
+        #expect(second == 0)
+    }
+
+    @Test("ShareCardRenderer renders a non-nil SwiftUI Image")
+    @MainActor
+    func shareCardRenders() {
+        let sample = Restaurant(
+            name: "Casa Brava",
+            neighborhood: "Chamberí",
+            cuisine: "Española",
+            verdict: .repeatVisit,
+            priceRange: .moderate,
+            favoriteDishes: "Torreznos"
+        )
+        #expect(ShareCardRenderer.renderImage(for: sample) != nil)
+    }
 }

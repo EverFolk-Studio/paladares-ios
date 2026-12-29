@@ -29,6 +29,7 @@ targets:
           - "App/Paladares.entitlements"
     dependencies:
       - target: PaladaresWidget
+      - target: PaladaresShareExtension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: es.everfolkstudio.paladares
@@ -74,7 +75,29 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: PaladaresWidget/PaladaresWidget.entitlements
         MARKETING_VERSION: "0.9.0"
-        CURRENT_PROJECT_VERSION: "18"
+        CURRENT_PROJECT_VERSION: "19"
+        SKIP_INSTALL: YES
+
+  PaladaresShareExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: PaladaresShareExtension
+        excludes:
+          - "Info.plist"
+          - "PaladaresShareExtension.entitlements"
+      - path: Paladares/Services/SharedInboxStore.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: es.everfolkstudio.paladares.share
+        PRODUCT_NAME: PaladaresShareExtension
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: PaladaresShareExtension/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: PaladaresShareExtension/PaladaresShareExtension.entitlements
+        MARKETING_VERSION: "0.9.0"
+        CURRENT_PROJECT_VERSION: "19"
         SKIP_INSTALL: YES
 
 schemes:
@@ -83,6 +106,7 @@ schemes:
       targets:
         Paladares: all
         PaladaresWidget: all
+        PaladaresShareExtension: all
         PaladaresTests: [test]
     test:
       targets:

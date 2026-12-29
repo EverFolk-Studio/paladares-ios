@@ -4,6 +4,7 @@ import SwiftUI
 /// Main searchable and filterable list of visited restaurants.
 struct RestaurantListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(RestaurantCatalog.self) private var catalog
     @Environment(AuthSessionStore.self) private var authStore
 
@@ -15,6 +16,8 @@ struct RestaurantListView: View {
     @State private var showingAddSheet = false
     @State private var showingPrivacySheet = false
     @State private var showingAccountSheet = false
+    @State private var showingStatsSheet = false
+    @State private var pendingSharedPlace: PendingSharedPlace?
     @State private var randomPick: Restaurant?
     @State private var saveErrorMessage: String?
 
@@ -106,6 +109,15 @@ struct RestaurantListView: View {
                         .accessibilityLabel("¿Dónde vamos hoy?")
                     }
 
+                    if !restaurants.isEmpty {
+                        Button {
+                            showingStatsSheet = true
+                        } label: {
+                            Image(systemName: "chart.bar.xaxis")
+                        }
+                        .accessibilityLabel("Estadísticas")
+                    }
+
                     Button {
                         showingAccountSheet = true
                     } label: {
@@ -129,6 +141,12 @@ struct RestaurantListView: View {
             }
             .onAppear {
                 openSpotlightRestaurant(id: spotlightRestaurantID)
+                checkSharedInbox()
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    checkSharedInbox()
+                }
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: randomPick?.id)
             .sensoryFeedback(.selection, trigger: catalog.filter.selectedVerdict)
@@ -140,6 +158,15 @@ struct RestaurantListView: View {
             }
             .sheet(isPresented: $showingAccountSheet) {
                 AccountSheet()
+            }
+            .sheet(isPresented: $showingStatsSheet) {
+                StatsView()
+            }
+            .sheet(item: Binding(
+                get: { pendingSharedPlace.map { SharedPlaceBox(place: $0) } },
+                set: { if $0 == nil { pendingSharedPlace = nil } }
+            )) { box in
+                RestaurantFormView(sharedPlace: box.place)
             }
             .persistenceErrorAlert($saveErrorMessage)
         }
@@ -319,6 +346,12 @@ struct RestaurantListView: View {
         }
     }
 
+    private func checkSharedInbox() {
+        if let pending = SharedInboxStore.consumePending() {
+            pendingSharedPlace = pending
+        }
+    }
+
     private func openSpotlightRestaurant(id: UUID?) {
         guard let id else { return }
         if let match = restaurants.first(where: { $0.id == id }) {
@@ -331,4 +364,9 @@ struct RestaurantListView: View {
         let pool = filteredRestaurants.filter { $0.verdict == .repeatVisit }
         randomPick = (pool.isEmpty ? filteredRestaurants : pool).randomElement()
     }
+}
+
+private struct SharedPlaceBox: Identifiable {
+    let id = UUID()
+    let place: PendingSharedPlace
 }

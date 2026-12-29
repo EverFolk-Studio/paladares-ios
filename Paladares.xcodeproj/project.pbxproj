@@ -13,6 +13,7 @@
 		0F83AB98C2F9E8D143E25010 /* AccountSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90DBCCD13325995BD777CB7 /* AccountSheet.swift */; };
 		12029E65A2309338A3C4ECF4 /* AuthSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8596EAE53DD39879105241BE /* AuthSessionStore.swift */; };
 		14E78F97E32EFA2ED3C1A4D8 /* SpotlightIndexer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A94B91D2F59FAF6A4613BB3 /* SpotlightIndexer.swift */; };
+		1A2975766F54B209360F7AF7 /* ShareCardRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 757EA3900A47DA826E63009B /* ShareCardRenderer.swift */; };
 		1F6F9727FE12874285AD604A /* BentoStatsHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE91CE4A642D16FC940CC21C /* BentoStatsHeader.swift */; };
 		27444F94202A7E45E1F07002 /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B7D995339932E84680F429 /* WidgetSnapshotStore.swift */; };
 		2B2F2B99B2E5DB7F1EAC3EC2 /* PaladaresApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 938240BBAE70CC548C6CCD95 /* PaladaresApp.swift */; };
@@ -22,19 +23,25 @@
 		4D0C5804306412B8DBA84A8B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60D8D9F3E36A28F108068C87 /* ContentView.swift */; };
 		50249516B174C9F8981A3238 /* PlaceSearchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15E162F383891C0076B2EA0E /* PlaceSearchSheet.swift */; };
 		5B53F4EB4B549AD9F329B096 /* Restaurant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64687B03EB4BBC99D9B0F55E /* Restaurant.swift */; };
+		61D7089E46DD857C93D302CB /* SharedInboxStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E38DF75366A4FF068272F8E /* SharedInboxStore.swift */; };
 		6D020CF679DC5580EE4FF0EE /* RestaurantListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86956666F9C9EC93F24FAA41 /* RestaurantListView.swift */; };
 		6EE3347F7C9860951D005963 /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B7D995339932E84680F429 /* WidgetSnapshotStore.swift */; };
 		70D4ADDE203D871116DE0667 /* RankingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4090DF4E65E9A5AAF529133 /* RankingView.swift */; };
+		751D094CC97E82584DFE9F9E /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D6646CF9745FCFE5A7CA72 /* StatsView.swift */; };
 		79162189D093153F4EDEF471 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9B08B343D4C4139C410D0603 /* PrivacyInfo.xcprivacy */; };
+		7A6D9E49101A1802207AE5D9 /* ReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66B98FD1BCD09401FBF09A0A /* ReminderService.swift */; };
 		800E77EFB28A3AD260A9C183 /* RestaurantExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E2DF407BBF56C809846B1F7 /* RestaurantExporter.swift */; };
+		82248E4336C178349469C3ED /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECEF04A2E8264D9659C45FF5 /* ShareViewController.swift */; };
 		87E5356F7D332D711A999EA4 /* PaladaresWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 730C56468C797CB5235E0378 /* PaladaresWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		89385B58AA5E8A643823B320 /* ImageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7271E7256E9F53E212417FEE /* ImageProcessor.swift */; };
 		92066429CC086A89266F0B10 /* PaladaresTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C23AB784B975E827129B08 /* PaladaresTests.swift */; };
 		9366327D7AB577BFC76B5AA1 /* LiquidGlassTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 555CF126BE05423474362337 /* LiquidGlassTheme.swift */; };
+		93FECA364C0F21D9872C5198 /* SharedInboxStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E38DF75366A4FF068272F8E /* SharedInboxStore.swift */; };
 		96AE3D877E2D0DB822FA24C4 /* RestaurantMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEA1736894CE492559228BE2 /* RestaurantMapView.swift */; };
 		A31697F2DF1B108E2A4FA835 /* VisitLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C68B1FACC546B81426CBD06 /* VisitLog.swift */; };
 		ACDCAF6BD6F302888A4E0C91 /* PaladaresWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CE67F74091C73418FC6614C /* PaladaresWidget.swift */; };
 		AEBBB635EA0E87CA81445B6E /* RestaurantFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D476DB48DC0E9076A20FB0FF /* RestaurantFormView.swift */; };
+		B255676F41360FD9995FA1A4 /* PaladaresShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 825B57C44537CD5A649D17F4 /* PaladaresShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B757BE609EFAF2BCE68F27C7 /* PrivacyInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF9CD907FB14D6F665DAD7 /* PrivacyInfoSheet.swift */; };
 		C285E33CD6C250088B671E16 /* RestaurantDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A9A320F2FC27AF7CE4E62AD /* RestaurantDetailView.swift */; };
 		CFE819D228E756CAD069B713 /* RestaurantFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3FD0FBDB07D7D29731BCAFB /* RestaurantFilter.swift */; };
@@ -45,6 +52,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		4F6E93009B50856DCC6613ED /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 18A26C1EBFC43D4FA2186460 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07155C20B8FB754FAD74DE55;
+			remoteInfo = PaladaresShareExtension;
+		};
 		CC1472BCD4A82F93CF2F5D66 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 18A26C1EBFC43D4FA2186460 /* Project object */;
@@ -69,6 +83,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				87E5356F7D332D711A999EA4 /* PaladaresWidget.appex in Embed Foundation Extensions */,
+				B255676F41360FD9995FA1A4 /* PaladaresShareExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -89,11 +104,15 @@
 		555CF126BE05423474362337 /* LiquidGlassTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassTheme.swift; sourceTree = "<group>"; };
 		60D8D9F3E36A28F108068C87 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		64687B03EB4BBC99D9B0F55E /* Restaurant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Restaurant.swift; sourceTree = "<group>"; };
+		66B98FD1BCD09401FBF09A0A /* ReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderService.swift; sourceTree = "<group>"; };
 		6CE67F74091C73418FC6614C /* PaladaresWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresWidget.swift; sourceTree = "<group>"; };
 		6DEF9CD907FB14D6F665DAD7 /* PrivacyInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyInfoSheet.swift; sourceTree = "<group>"; };
+		6E38DF75366A4FF068272F8E /* SharedInboxStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedInboxStore.swift; sourceTree = "<group>"; };
 		70C23AB784B975E827129B08 /* PaladaresTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresTests.swift; sourceTree = "<group>"; };
 		7271E7256E9F53E212417FEE /* ImageProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessor.swift; sourceTree = "<group>"; };
 		730C56468C797CB5235E0378 /* PaladaresWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PaladaresWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		757EA3900A47DA826E63009B /* ShareCardRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCardRenderer.swift; sourceTree = "<group>"; };
+		825B57C44537CD5A649D17F4 /* PaladaresShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PaladaresShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8596EAE53DD39879105241BE /* AuthSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionStore.swift; sourceTree = "<group>"; };
 		86956666F9C9EC93F24FAA41 /* RestaurantListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantListView.swift; sourceTree = "<group>"; };
 		8C68B1FACC546B81426CBD06 /* VisitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitLog.swift; sourceTree = "<group>"; };
@@ -112,6 +131,8 @@
 		DEA1736894CE492559228BE2 /* RestaurantMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantMapView.swift; sourceTree = "<group>"; };
 		E4090DF4E65E9A5AAF529133 /* RankingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingView.swift; sourceTree = "<group>"; };
 		E90DBCCD13325995BD777CB7 /* AccountSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSheet.swift; sourceTree = "<group>"; };
+		ECEF04A2E8264D9659C45FF5 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		F1D6646CF9745FCFE5A7CA72 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -127,16 +148,26 @@
 			isa = PBXGroup;
 			children = (
 				604C2C040CAB4D4FB931701B /* Paladares */,
+				54DEBF1697EBF12257F5B10C /* PaladaresShareExtension */,
 				0FCE1D2C3551E3B15BF3CCD6 /* PaladaresTests */,
 				85DAEC2B942A9900A4BF2A6B /* PaladaresWidget */,
 				58B10FDAC44F7B5E5D20FDA3 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
+		54DEBF1697EBF12257F5B10C /* PaladaresShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				ECEF04A2E8264D9659C45FF5 /* ShareViewController.swift */,
+			);
+			path = PaladaresShareExtension;
+			sourceTree = "<group>";
+		};
 		58B10FDAC44F7B5E5D20FDA3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				B668E3DC99A063C952767FD4 /* Paladares.app */,
+				825B57C44537CD5A649D17F4 /* PaladaresShareExtension.appex */,
 				2CBC2747FB7183BDA5C74E2B /* PaladaresTests.xctest */,
 				730C56468C797CB5235E0378 /* PaladaresWidget.appex */,
 			);
@@ -177,6 +208,7 @@
 				D476DB48DC0E9076A20FB0FF /* RestaurantFormView.swift */,
 				86956666F9C9EC93F24FAA41 /* RestaurantListView.swift */,
 				DEA1736894CE492559228BE2 /* RestaurantMapView.swift */,
+				F1D6646CF9745FCFE5A7CA72 /* StatsView.swift */,
 				6E7CF8792F286904C052EF86 /* Components */,
 			);
 			path = Views;
@@ -199,9 +231,12 @@
 				B24D09E8D4DD3B3401B8DE76 /* PaladaresIntents.swift */,
 				B877B86BBA4E89EF5B18A431 /* PlaceSearchEngine.swift */,
 				99DEEE7EBDAF893ED9C7D980 /* RankingService.swift */,
+				66B98FD1BCD09401FBF09A0A /* ReminderService.swift */,
 				0E2DF407BBF56C809846B1F7 /* RestaurantExporter.swift */,
 				A3FD0FBDB07D7D29731BCAFB /* RestaurantFilter.swift */,
 				9E2C12E2643A24BBA9A2E617 /* RestaurantStore.swift */,
+				757EA3900A47DA826E63009B /* ShareCardRenderer.swift */,
+				6E38DF75366A4FF068272F8E /* SharedInboxStore.swift */,
 				2A94B91D2F59FAF6A4613BB3 /* SpotlightIndexer.swift */,
 				2AED9902D960BFDE6E5C68DA /* UserLocationProvider.swift */,
 				A6B7D995339932E84680F429 /* WidgetSnapshotStore.swift */,
@@ -232,6 +267,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		07155C20B8FB754FAD74DE55 /* PaladaresShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 75030C41B7BBB4FFB61A1CCE /* Build configuration list for PBXNativeTarget "PaladaresShareExtension" */;
+			buildPhases = (
+				D056B6E4C9E6D3F6A7823B46 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PaladaresShareExtension;
+			packageProductDependencies = (
+			);
+			productName = PaladaresShareExtension;
+			productReference = 825B57C44537CD5A649D17F4 /* PaladaresShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		08CFB68C727F3FA018F66056 /* PaladaresTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 736DBD10BFFB10C97ADE3531 /* Build configuration list for PBXNativeTarget "PaladaresTests" */;
@@ -279,6 +331,7 @@
 			);
 			dependencies = (
 				E7855894727D0E425B150D86 /* PBXTargetDependency */,
+				95A167DB3BAF793E89C9E3E4 /* PBXTargetDependency */,
 			);
 			name = Paladares;
 			packageProductDependencies = (
@@ -315,6 +368,7 @@
 				76529A82C8AD57859497361B /* Paladares */,
 				08CFB68C727F3FA018F66056 /* PaladaresTests */,
 				2FEF684CD7A376AD2326FCA3 /* PaladaresWidget */,
+				07155C20B8FB754FAD74DE55 /* PaladaresShareExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -349,6 +403,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D056B6E4C9E6D3F6A7823B46 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				82248E4336C178349469C3ED /* ShareViewController.swift in Sources */,
+				93FECA364C0F21D9872C5198 /* SharedInboxStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FCD15B160D023B0770CA2E87 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -368,6 +431,7 @@
 				B757BE609EFAF2BCE68F27C7 /* PrivacyInfoSheet.swift in Sources */,
 				3337D03DB11FC1BB6BB21836 /* RankingService.swift in Sources */,
 				70D4ADDE203D871116DE0667 /* RankingView.swift in Sources */,
+				7A6D9E49101A1802207AE5D9 /* ReminderService.swift in Sources */,
 				5B53F4EB4B549AD9F329B096 /* Restaurant.swift in Sources */,
 				C285E33CD6C250088B671E16 /* RestaurantDetailView.swift in Sources */,
 				800E77EFB28A3AD260A9C183 /* RestaurantExporter.swift in Sources */,
@@ -377,7 +441,10 @@
 				96AE3D877E2D0DB822FA24C4 /* RestaurantMapView.swift in Sources */,
 				E84BA66A4654B7C29F36AF3C /* RestaurantRowView.swift in Sources */,
 				D817F5E48D4F1066776093F4 /* RestaurantStore.swift in Sources */,
+				1A2975766F54B209360F7AF7 /* ShareCardRenderer.swift in Sources */,
+				61D7089E46DD857C93D302CB /* SharedInboxStore.swift in Sources */,
 				14E78F97E32EFA2ED3C1A4D8 /* SpotlightIndexer.swift in Sources */,
+				751D094CC97E82584DFE9F9E /* StatsView.swift in Sources */,
 				3082C748C3B8785070EBB0CF /* UserLocationProvider.swift in Sources */,
 				405EA0DE88F97FA9825D3765 /* VerdictBadge.swift in Sources */,
 				A31697F2DF1B108E2A4FA835 /* VisitLog.swift in Sources */,
@@ -393,6 +460,11 @@
 			target = 76529A82C8AD57859497361B /* Paladares */;
 			targetProxy = D9D6C4216A72B035B8910B2F /* PBXContainerItemProxy */;
 		};
+		95A167DB3BAF793E89C9E3E4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07155C20B8FB754FAD74DE55 /* PaladaresShareExtension */;
+			targetProxy = 4F6E93009B50856DCC6613ED /* PBXContainerItemProxy */;
+		};
 		E7855894727D0E425B150D86 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 2FEF684CD7A376AD2326FCA3 /* PaladaresWidget */;
@@ -405,7 +477,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PaladaresWidget/PaladaresWidget.entitlements;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PaladaresWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -422,6 +494,28 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
+		};
+		16C8BFABD7910FB7F79B9DC9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PaladaresShareExtension/PaladaresShareExtension.entitlements;
+				CURRENT_PROJECT_VERSION = 19;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PaladaresShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.9.0;
+				PRODUCT_BUNDLE_IDENTIFIER = es.everfolkstudio.paladares.share;
+				PRODUCT_NAME = PaladaresShareExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
 		};
 		19903C8081905D605D8746CA /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -565,6 +659,28 @@
 			};
 			name = Debug;
 		};
+		8AE6C529C4C583B89C7C90EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PaladaresShareExtension/PaladaresShareExtension.entitlements;
+				CURRENT_PROJECT_VERSION = 19;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PaladaresShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.9.0;
+				PRODUCT_BUNDLE_IDENTIFIER = es.everfolkstudio.paladares.share;
+				PRODUCT_NAME = PaladaresShareExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		8C36CCFB8899D08F9D9165A4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -630,7 +746,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PaladaresWidget/PaladaresWidget.entitlements;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PaladaresWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -665,6 +781,15 @@
 			buildConfigurations = (
 				9E82767ACF7401818B3D7562 /* Debug */,
 				2CC8AFA479FCD14539BA7962 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		75030C41B7BBB4FFB61A1CCE /* Build configuration list for PBXNativeTarget "PaladaresShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16C8BFABD7910FB7F79B9DC9 /* Debug */,
+				8AE6C529C4C583B89C7C90EF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
