@@ -205,7 +205,7 @@ final class RestaurantStore {
         String(value.trimmingCharacters(in: .whitespacesAndNewlines).prefix(limit))
     }
 
-    /// Persists pending changes before any Spotlight side effect runs.
+    /// Persists pending changes before any Spotlight or Widget side effect runs.
     private func commit(_ failureMessage: String) throws {
         do {
             try modelContext.save()
@@ -213,5 +213,34 @@ final class RestaurantStore {
             storeLogger.error("SwiftData save failed: \(error.localizedDescription, privacy: .public)")
             throw RestaurantStoreError.saveFailed(failureMessage)
         }
+        Self.syncWidgetSnapshot(from: modelContext)
+    }
+
+    static func syncWidgetSnapshot(from modelContext: ModelContext) {
+        let descriptor = FetchDescriptor<Restaurant>(sortBy: [SortDescriptor(\.lastVisitedAt, order: .reverse)])
+        guard let restaurants = try? modelContext.fetch(descriptor) else { return }
+
+        let toWidgetItem: (Restaurant) -> WidgetRestaurantItem = { restaurant in
+            WidgetRestaurantItem(
+                id: restaurant.id,
+                name: restaurant.name,
+                cuisine: restaurant.cuisine,
+                neighborhood: restaurant.neighborhood,
+                priceSymbol: restaurant.priceRange.rawValue,
+                verdictRaw: restaurant.verdict.rawValue,
+                verdictTitle: restaurant.verdict.title
+            )
+        }
+
+        let repeatItems = restaurants.filter { $0.verdict == .repeatVisit }
+        let featuredSource = repeatItems.first ?? restaurants.first(where: { $0.verdict == .liked }) ?? restaurants.first
+        let snapshot = WidgetSnapshot(
+            updatedAt: .now,
+            totalCount: restaurants.count,
+            repeatCount: repeatItems.count,
+            featured: featuredSource.map(toWidgetItem),
+            highlights: restaurants.prefix(3).map(toWidgetItem)
+        )
+        WidgetSnapshotStore.save(snapshot)
     }
 }

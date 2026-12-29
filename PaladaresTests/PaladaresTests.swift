@@ -374,4 +374,93 @@ struct PaladaresTests {
         other.verdict = .repeatVisit
         #expect(catalog.mappable(from: items).map(\.name).sorted() == ["Pasta Mia", "Taberna Sur"])
     }
+
+    @Test("CloudMigrationService migrates restaurants and visits idempotently without duplicates")
+    @MainActor
+    func cloudMigrationPreservesDataAndIsIdempotent() throws {
+        let localContainer = try makeInMemoryContainer()
+        let cloudContainer = try makeInMemoryContainer()
+
+        let store = RestaurantStore(modelContext: localContainer.mainContext)
+        let saved = try store.saveRestaurant(
+            RestaurantDraft(
+                name: "Casa Brava",
+                address: "Calle de Ponzano 42",
+                neighborhood: "Chamberí",
+                latitude: 40.4398,
+                longitude: -3.6992,
+                cuisine: "Española",
+                verdict: .repeatVisit,
+                priceRange: .moderate,
+                favoriteDishes: "Torreznos",
+                notes: "Reservar"
+            )
+        )
+        try store.logVisit(
+            for: saved,
+            date: saved.lastVisitedAt.addingTimeInterval(3600),
+            verdict: .repeatVisit,
+            dishesOrdered: "Croquetas",
+            notes: "Segunda visita"
+        )
+
+        let firstMigrated = try CloudMigrationService.migrate(
+            from: localContainer.mainContext,
+            to: cloudContainer.mainContext
+        )
+        #expect(firstMigrated == 1)
+
+        let cloudRestaurants = try cloudContainer.mainContext.fetch(FetchDescriptor<Restaurant>())
+        #expect(cloudRestaurants.count == 1)
+        #expect(cloudRestaurants.first?.id == saved.id)
+        #expect(cloudRestaurants.first?.name == "Casa Brava")
+        #expect(cloudRestaurants.first?.visitCount == 2)
+
+        // Running migration again must not duplicate existing records
+        let secondMigrated = try CloudMigrationService.migrate(
+            from: localContainer.mainContext,
+            to: cloudContainer.mainContext
+        )
+        #expect(secondMigrated == 0)
+        #expect(try cloudContainer.mainContext.fetch(FetchDescriptor<Restaurant>()).count == 1)
+    }
+
+    @Test("PaladaresIntentData prioritizes repeatVisit and matches restaurant names")
+    @MainActor
+    func intentsPickAndLookup() {
+        let repeatPlace = Restaurant(name: "Casa Brava", verdict: .repeatVisit, favoriteDishes: "Torreznos")
+        let likedPlace = Restaurant(name: "Pasta Mia", verdict: .liked, favoriteDishes: "Carbonara")
+        let dislikedPlace = Restaurant(name: "Sitio X", verdict: .disliked)
+
+        let picked = PaladaresIntentData.pickRecommendation(from: [likedPlace, dislikedPlace, repeatPlace])
+        #expect(picked?.id == repeatPlace.id)
+
+        let match = PaladaresIntentData.findBestMatch(named: "brava", in: [likedPlace, repeatPlace])
+        #expect(match?.id == repeatPlace.id)
+        #expect(PaladaresIntentData.findBestMatch(named: "   ", in: [repeatPlace]) == nil)
+    }
+
+    @Test("WidgetSnapshot encodes and decodes cleanly")
+    func widgetSnapshotRoundTrip() throws {
+        let item = WidgetRestaurantItem(
+            id: UUID(),
+            name: "Kuro Ramen",
+            cuisine: "Japonesa",
+            neighborhood: "Malasaña",
+            priceSymbol: "€",
+            verdictRaw: "repeat",
+            verdictTitle: "Repetiría"
+        )
+        let snapshot = WidgetSnapshot(
+            updatedAt: Date(timeIntervalSince1970: 1_700_000_000),
+            totalCount: 5,
+            repeatCount: 2,
+            featured: item,
+            highlights: [item]
+        )
+
+        let encoded = try JSONEncoder().encode(snapshot)
+        let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: encoded)
+        #expect(decoded == snapshot)
+    }
 }

@@ -15,6 +15,7 @@ DerivedData/
 
 # macOS & Tooling
 .DS_Store
+Local.xcconfig
 *.swp
 *~
 .agents/

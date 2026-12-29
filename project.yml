@@ -27,6 +27,8 @@ targets:
         excludes:
           - "App/Info.plist"
           - "App/Paladares.entitlements"
+    dependencies:
+      - target: PaladaresWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: es.everfolkstudio.paladares
@@ -34,8 +36,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_FILE: Paladares/App/Info.plist
         GENERATE_INFOPLIST_FILE: NO
-        # Uncomment when using a paid Apple Developer Program account for CloudKit:
-        # CODE_SIGN_ENTITLEMENTS: Paladares/App/Paladares.entitlements
+        CODE_SIGN_ENTITLEMENTS: Paladares/App/Paladares.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
@@ -53,3 +54,36 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGNING_ALLOWED: NO
+
+  PaladaresWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: PaladaresWidget
+        excludes:
+          - "Info.plist"
+          - "PaladaresWidget.entitlements"
+      - path: Paladares/Services/WidgetSnapshotStore.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: es.everfolkstudio.paladares.widget
+        PRODUCT_NAME: PaladaresWidget
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: PaladaresWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: PaladaresWidget/PaladaresWidget.entitlements
+        MARKETING_VERSION: "0.9.0"
+        CURRENT_PROJECT_VERSION: "15"
+        SKIP_INSTALL: YES
+
+schemes:
+  Paladares:
+    build:
+      targets:
+        Paladares: all
+        PaladaresWidget: all
+        PaladaresTests: [test]
+    test:
+      targets:
+        - PaladaresTests

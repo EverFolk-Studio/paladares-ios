@@ -20,6 +20,8 @@ struct PaladaresApp: App {
 
         if let container = try? ModelContainer(for: schema, configurations: [cloudConfig]) {
             self.modelContainer = container
+            Self.applyCompleteFileProtection(to: cloudConfig.url)
+            CloudMigrationService.migrateLocalStoreIfNeeded(to: container.mainContext, schema: schema)
         } else {
             // Fallback to local-only persistence when CloudKit entitlements are not enabled (e.g., Personal Team / Simulator / CI).
             let localConfig = ModelConfiguration(
@@ -41,6 +43,7 @@ struct PaladaresApp: App {
                 }
             }
         }
+        RestaurantStore.syncWidgetSnapshot(from: modelContainer.mainContext)
     }
 
     private static func applyCompleteFileProtection(to storeURL: URL) {

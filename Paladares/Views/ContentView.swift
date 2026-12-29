@@ -36,6 +36,16 @@ struct ContentView: View {
             selectedTab = .list
             spotlightRestaurantID = uuid
         }
+        .onOpenURL { url in
+            guard url.scheme == "paladares",
+                  url.host == "restaurant",
+                  let uuidString = url.pathComponents.dropFirst().first,
+                  let uuid = UUID(uuidString: uuidString) else {
+                return
+            }
+            selectedTab = .list
+            spotlightRestaurantID = uuid
+        }
     }
 }
 
