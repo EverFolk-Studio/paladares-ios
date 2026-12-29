@@ -12,6 +12,8 @@ struct PaladaresApp: App {
     @State private var rankingService = RankingService.shared
 
     init() {
+        DiagnosticsMonitor.shared.start()
+
         let schema = Schema(versionedSchema: PaladaresSchemaV1.self)
         let cloudConfig = ModelConfiguration(
             "PaladaresStore",

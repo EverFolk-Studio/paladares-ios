@@ -11,6 +11,7 @@ function securityHeaders() {
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
     "Pragma": "no-cache",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   };
 }
 
@@ -36,6 +37,12 @@ function checkIsolateRateLimit(ip) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (request.method === "GET" && url.pathname === "/health") {
+      return jsonResponse({ ok: true, service: "paladares-github-oauth" });
+    }
+
     if (request.method !== "POST") {
       return jsonResponse({ error: "method_not_allowed" }, 405);
     }
@@ -43,8 +50,22 @@ export default {
     const clientIP = request.headers.get("CF-Connecting-IP") || "unknown";
     if (env.RATE_LIMITER) {
       const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
-      if (!success) return jsonResponse({ error: "rate_limited" }, 429);
+      if (!success) {
+        console.warn(JSON.stringify({
+          event: "rate_limited",
+          service: "paladares-github-oauth",
+          method: request.method,
+          path: url.pathname,
+        }));
+        return jsonResponse({ error: "rate_limited" }, 429);
+      }
     } else if (!checkIsolateRateLimit(clientIP)) {
+      console.warn(JSON.stringify({
+        event: "rate_limited",
+        service: "paladares-github-oauth",
+        method: request.method,
+        path: url.pathname,
+      }));
       return jsonResponse({ error: "rate_limited" }, 429);
     }
 
@@ -95,6 +116,11 @@ export default {
 
     const data = await ghResponse.json();
     if (!ghResponse.ok || !data.access_token) {
+      console.error(JSON.stringify({
+        event: "token_exchange_failed",
+        service: "paladares-github-oauth",
+        status: ghResponse.status,
+      }));
       return jsonResponse({ error: "token_exchange_failed" }, 502);
     }
 

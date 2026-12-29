@@ -97,9 +97,21 @@ final class RankingService {
     private(set) var isLoading = false
     var errorMessage: String?
 
+    private static let keychainService = "es.everfolkstudio.paladares.ranking"
+    private static let keychainAccount = "anonymousVoterToken"
+
     private let baseURL: URL?
-    private let keychainService = "es.everfolkstudio.paladares.ranking"
-    private let keychainAccount = "anonymousVoterToken"
+
+    /// Removes the stored anonymous voter token and disables ranking participation.
+    static func resetAnonymousVoterToken() {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: keychainAccount
+        ]
+        SecItemDelete(query as CFDictionary)
+        UserDefaults.standard.set(false, forKey: participationKey)
+    }
 
     init(baseURL: URL? = RankingService.bundleBaseURL()) {
         self.baseURL = baseURL
@@ -247,8 +259,8 @@ final class RankingService {
     private func anonymousVoterToken() -> String {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: keychainAccount,
+            kSecAttrService as String: Self.keychainService,
+            kSecAttrAccount as String: Self.keychainAccount,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
@@ -264,8 +276,8 @@ final class RankingService {
         if let data = newToken.data(using: .utf8) {
             let addQuery: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,
-                kSecAttrService as String: keychainService,
-                kSecAttrAccount as String: keychainAccount,
+                kSecAttrService as String: Self.keychainService,
+                kSecAttrAccount as String: Self.keychainAccount,
                 kSecValueData as String: data,
                 kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             ]

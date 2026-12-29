@@ -292,6 +292,38 @@ enum RestaurantExporter {
 
             let saved = try store.saveRestaurant(draft)
             saved.id = item.id
+
+            if !item.visits.isEmpty {
+                // `saveRestaurant` creates a synthetic initial visit; replace it with the
+                // visits captured in the backup so history is restored faithfully.
+                for existingVisit in saved.visits ?? [] {
+                    saved.modelContext?.delete(existingVisit)
+                }
+                saved.visits = []
+
+                var restoredVisits: [VisitLog] = []
+                for exportedVisit in item.visits {
+                    let visitVerdict = Verdict.allCases.first {
+                        $0.title == exportedVisit.verdict || $0.rawValue == exportedVisit.verdict
+                    } ?? .liked
+                    let visit = VisitLog(
+                        date: exportedVisit.date,
+                        verdict: visitVerdict,
+                        dishesOrdered: exportedVisit.dishesOrdered,
+                        favoriteDishes: exportedVisit.favoriteDishes,
+                        avoidDishes: exportedVisit.avoidDishes,
+                        costPerPerson: exportedVisit.costPerPerson,
+                        notes: exportedVisit.notes,
+                        restaurant: saved
+                    )
+                    visit.id = exportedVisit.id
+                    saved.modelContext?.insert(visit)
+                    restoredVisits.append(visit)
+                }
+                saved.visits = restoredVisits
+                try? saved.modelContext?.save()
+            }
+
             existingIDs.insert(saved.id)
             existingSignatures.insert(sig)
             importedCount += 1

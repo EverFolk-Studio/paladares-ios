@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 /// In-app privacy, backup export/import, and app information sheet required for App Store Guideline 5.1.2.
@@ -16,6 +17,7 @@ struct PrivacyInfoSheet: View {
     @State private var proximityEnabled: Bool = ProximityReminderService.isEnabled
     @State private var showingImporter = false
     @State private var showingDeleteAllDataConfirmation = false
+    @State private var showingProximityPermissionAlert = false
     @State private var importAlertMessage: String?
     @State private var tipJar = TipJarStore.shared
 
@@ -150,8 +152,21 @@ struct PrivacyInfoSheet: View {
                     )
                     if finalState != newValue {
                         proximityEnabled = finalState
+                        if newValue && !finalState {
+                            showingProximityPermissionAlert = true
+                        }
                     }
                 }
+            }
+            .alert("Permiso denegado", isPresented: $showingProximityPermissionAlert) {
+                Button("Abrir Ajustes") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Para avisarte al pasar cerca de un «Por probar» necesitas permitir el acceso a la ubicación y a las notificaciones de Paladares en Ajustes.")
             }
         } header: {
             Text("Privacidad y datos")
@@ -324,9 +339,17 @@ struct PrivacyInfoSheet: View {
         RestaurantExporter.cleanupExportedFiles()
         exportURL = nil
         SpotlightIndexer.removeAll()
+        RankingService.resetAnonymousVoterToken()
+        SharedInboxStore.clearAll()
         RestaurantStore.syncWidgetSnapshot(from: modelContext)
+
+        spotlightEnabled = SpotlightIndexer.isEnabled
+        rankingEnabled = false
+        reminderEnabled = false
         proximityEnabled = false
+
         Task { @MainActor in
+            _ = await ReminderService.setEnabled(false, restaurants: [])
             _ = await ProximityReminderService.shared.setEnabled(false, restaurants: [])
         }
     }

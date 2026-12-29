@@ -1,14 +1,14 @@
 # Política de Privacidad — Paladares
 
-**Responsable:** EverFolk Studio (`[DIRECCIÓN POSTAL / JURISDICCIÓN]`)  
+**Responsable:** EverFolk Studio (`[COMPANY_POSTAL_ADDRESS]`)  
 **Última actualización:** 29 de diciembre de 2026
 
 Paladares está diseñada con la privacidad como principio fundamental y minimización estricta de datos.
 
 ## Datos almacenados y periodo de conservación
-- **Datos locales e iCloud:** Los restaurantes, valoraciones, visitas, platos, fotografías y ubicaciones que guardas se almacenan en tu dispositivo mediante SwiftData y, si tienes iCloud activo, se sincronizan en tu contenedor privado de **Apple CloudKit**. Se conservan únicamente mientras tú los mantengas en tu dispositivo o iCloud; puedes exportarlos en JSON o eliminarlos por completo en cualquier momento desde *Privacidad y datos*.
+- **Datos locales e iCloud:** Los restaurantes, valoraciones, visitas, platos, fotografías y ubicaciones que guardas se almacenan en tu dispositivo mediante SwiftData y, si tienes iCloud activo, se sincronizan en tu contenedor privado de **Apple CloudKit**. Se conservan únicamente mientras tú los mantengas en tu dispositivo o iCloud; puedes exportarlos en JSON o eliminarlos por completo en cualquier momento desde *Privacidad y datos*. La exportación JSON incluye los datos, notas e historial de visitas, pero **excluye las fotografías binarias**.
 - **Inicio de sesión opcional (Apple, Google, GitHub):** No es obligatorio crear cuenta. Si decides iniciar sesión, solo almacenamos localmente tu identificador de proveedor, nombre visible y correo (si el proveedor lo comparte), junto con la marca temporal de tu consentimiento a los Términos y Privacidad. Puedes cerrar sesión o eliminar tu cuenta local en cualquier momento desde *Cuenta*.
-- **Clasificación global anónima (opcional):** Si activas la participación en la clasificación, se envía únicamente el identificador de lugar verificado en Apple Maps, su categoría/barrio, coordenadas del establecimiento y un token anónimo derivado mediante hash SHA-256 con sal (`voter_hash`), sin datos personales ni historial de quién ha votado.
+- **Clasificación global anónima (opcional):** Si participas en la clasificación comunitaria, la app envía el identificador de lugar verificado en Apple Maps (`placeKey`), el nombre del establecimiento, su barrio y tipo de cocina, las coordenadas del establecimiento y el veredicto de tu visita, que se agrega en contadores comunitarios anónimos. Junto con el envío se transmite un token anónimo (`voterToken`/`voter_hash`) sin datos personales ni historial de quién ha votado. El ranking no admite texto libre ni comentarios.
 
 ## Ubicación y búsqueda de lugares
 - Paladares utiliza **Apple MapKit** para buscar restaurantes y mostrar distancias/mapas.

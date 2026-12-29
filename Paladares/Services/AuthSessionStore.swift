@@ -22,10 +22,49 @@ enum AuthProvider: String, Codable, Sendable {
 }
 
 struct AuthUserSession: Codable, Sendable, Equatable {
+    static let defaultTTL: TimeInterval = 30 * 24 * 60 * 60
+
     let provider: AuthProvider
     let userID: String
     let displayName: String
     let email: String?
+    let expiresAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case provider
+        case userID
+        case displayName
+        case email
+        case expiresAt
+    }
+
+    init(
+        provider: AuthProvider,
+        userID: String,
+        displayName: String,
+        email: String?,
+        expiresAt: Date = Date.now.addingTimeInterval(Self.defaultTTL)
+    ) {
+        self.provider = provider
+        self.userID = userID
+        self.displayName = displayName
+        self.email = email
+        self.expiresAt = expiresAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.provider = try container.decode(AuthProvider.self, forKey: .provider)
+        self.userID = try container.decode(String.self, forKey: .userID)
+        self.displayName = try container.decode(String.self, forKey: .displayName)
+        self.email = try container.decodeIfPresent(String.self, forKey: .email)
+        self.expiresAt = try container.decodeIfPresent(Date.self, forKey: .expiresAt)
+            ?? Date.now.addingTimeInterval(Self.defaultTTL)
+    }
+
+    var isExpired: Bool {
+        Date.now >= expiresAt
+    }
 }
 
 struct OAuthConfiguration: Sendable {
@@ -432,6 +471,10 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
               let data = result as? Data,
               let decoded = try? JSONDecoder().decode(AuthUserSession.self, from: data) else {
+            return nil
+        }
+        if decoded.isExpired {
+            deleteSessionFromKeychain()
             return nil
         }
         return decoded

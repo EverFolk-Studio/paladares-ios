@@ -1,6 +1,6 @@
 # Términos y Condiciones de Uso — Paladares
 
-**Titular:** EverFolk Studio (`[DIRECCIÓN POSTAL / JURISDICCIÓN]`)  
+**Titular:** EverFolk Studio (`[COMPANY_POSTAL_ADDRESS]`)  
 **Contacto:** [contact@everfolkstudio.es](mailto:contact@everfolkstudio.es)  
 **Canal de derechos de autor / DMCA:** [copyright@everfolkstudio.es](mailto:copyright@everfolkstudio.es)  
 **Última actualización:** 29 de diciembre de 2026
@@ -22,5 +22,11 @@ Al utilizar la aplicación **Paladares** (`es.everfolkstudio.paladares`), acepta
 - Las marcas comerciales y logotipos de Apple, Google y GitHub mostrados en los botones oficiales de inicio de sesión pertenecen a sus respectivos propietarios.
 - Si consideras que algún contenido infringe tus derechos de autor, escribe a [copyright@everfolkstudio.es](mailto:copyright@everfolkstudio.es) indicando el contenido afectado y tus datos de contacto.
 
-## 4. Disponibilidad y limitación de responsabilidad
+## 4. Ranking comunitario anónimo: moderación y reportes
+- La clasificación comunitaria anónima solo muestra el nombre del establecimiento, su barrio, tipo de cocina, coordenadas públicas del establecimiento y el veredicto agregado de la comunidad (*Repetiría*, *Por probar* o *No me gustó*).
+- **No admite texto libre**, comentarios, reseñas escritas ni contenido subido por los usuarios; los veredictos se agregan de forma anónima mediante un token seudonimizado.
+- Si detectas un establecimiento duplicado, inexistente, cerrado, mal ubicado o cualquier incidencia en el ranking, puedes reportarlo escribiendo a [contact@everfolkstudio.es](mailto:contact@everfolkstudio.es) o, si afecta a derechos de autor o marca, a [copyright@everfolkstudio.es](mailto:copyright@everfolkstudio.es). EverFolk Studio revisará el reporte y podrá moderar, corregir o retirar la entrada correspondiente.
+- Podemos retirar entradas o bloquear envíos automatizados o abusivos para mantener la integridad del ranking.
+
+## 5. Disponibilidad y limitación de responsabilidad
 - Las funciones locales funcionan sin conexión; los servicios opcionales en la nube (iCloud, Apple MapKit y clasificación anónima) se ofrecen «tal cual» según disponibilidad de red y de los proveedores correspondientes, sin garantía de disponibilidad ininterrumpida.

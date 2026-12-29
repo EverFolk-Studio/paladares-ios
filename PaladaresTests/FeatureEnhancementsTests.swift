@@ -534,6 +534,45 @@ struct FeatureEnhancementsTests {
         #expect(defaults.object(forKey: AuthSessionStore.consentAcceptedAtKey) == nil)
     }
 
+    @Test("AuthUserSession expires based on expiresAt and decodes legacy sessions without expiresAt")
+    func authUserSessionExpiration() throws {
+        let expired = AuthUserSession(
+            provider: .apple,
+            userID: "user-1",
+            displayName: "Usuario",
+            email: "user@example.com",
+            expiresAt: Date.now.addingTimeInterval(-60)
+        )
+        #expect(expired.isExpired)
+
+        let valid = AuthUserSession(
+            provider: .google,
+            userID: "user-2",
+            displayName: "Usuario",
+            email: nil
+        )
+        #expect(!valid.isExpired)
+        #expect(valid.expiresAt > Date.now)
+
+        // Legacy JSON payload persisted before expiresAt existed.
+        let legacyJSON = """
+        {"provider":"github","userID":"42","displayName":"Octocat","email":"octo@example.com"}
+        """
+        let decodedLegacy = try JSONDecoder().decode(AuthUserSession.self, from: Data(legacyJSON.utf8))
+        #expect(decodedLegacy.provider == .github)
+        #expect(decodedLegacy.userID == "42")
+        #expect(decodedLegacy.displayName == "Octocat")
+        #expect(decodedLegacy.email == "octo@example.com")
+        #expect(!decodedLegacy.isExpired)
+        #expect(decodedLegacy.expiresAt.timeIntervalSinceNow > AuthUserSession.defaultTTL - 60)
+
+        // Round-trip encoding preserves expiresAt.
+        let encoded = try JSONEncoder().encode(expired)
+        let decodedExpired = try JSONDecoder().decode(AuthUserSession.self, from: encoded)
+        #expect(decodedExpired == expired)
+        #expect(decodedExpired.isExpired)
+    }
+
     @Test("Legal documents TermsOfService.md and PrivacyPolicy.md exist without sensitive data")
     func legalDocumentsExistWithoutSensitiveData() throws {
         let root = URL(fileURLWithPath: #filePath)
@@ -567,5 +606,124 @@ struct FeatureEnhancementsTests {
 
         #expect(contents["TermsOfService.md"]?.contains("reportaproblem.apple.com") == true)
         #expect(contents["PrivacyPolicy.md"]?.contains("contact@everfolkstudio.es") == true)
+    }
+
+    // MARK: - Export / import round-trip of visits
+
+    @Test("RestaurantExporter exportJSON + importJSON restores visits with dish highlights and cost")
+    @MainActor
+    func exportImportRestoresVisitFields() throws {
+        let sourceContainer = try makeInMemoryContainer()
+        let sourceStore = RestaurantStore(modelContext: sourceContainer.mainContext)
+
+        let sourceRestaurant = try sourceStore.saveRestaurant(RestaurantDraft(
+            name: "Casa Lucio",
+            address: "Calle Cava Baja 35",
+            neighborhood: "La Latina",
+            latitude: 40.4116,
+            longitude: -3.7094,
+            cuisine: "Española",
+            verdict: .repeatVisit,
+            priceRange: .moderate,
+            favoriteDishes: "Huevos rotos",
+            notes: "Imprescindible"
+        ))
+
+        let firstDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let secondDate = Date(timeIntervalSince1970: 1_710_000_000)
+        _ = try sourceStore.logVisit(
+            for: sourceRestaurant,
+            date: firstDate,
+            verdict: .repeatVisit,
+            dishesOrdered: "Huevos rotos, tarta de queso",
+            favoriteDishes: "Huevos rotos",
+            avoidDishes: "Postre casero",
+            costPerPerson: 28.5,
+            notes: "Muy bien"
+        )
+        _ = try sourceStore.logVisit(
+            for: sourceRestaurant,
+            date: secondDate,
+            verdict: .liked,
+            dishesOrdered: "Croquetas",
+            favoriteDishes: "Croquetas",
+            avoidDishes: "Salsa picante",
+            costPerPerson: 19.95,
+            notes: "Repetir"
+        )
+
+        let url = try #require(RestaurantExporter.exportJSON(from: [sourceRestaurant]))
+        let data = try Data(contentsOf: url)
+
+        let destinationContainer = try makeInMemoryContainer()
+        let destinationContext = destinationContainer.mainContext
+        let destinationStore = RestaurantStore(modelContext: destinationContext)
+
+        let importedCount = try RestaurantExporter.importJSON(data: data, into: destinationStore, existing: [])
+        #expect(importedCount == 1)
+
+        let imported = try destinationContext.fetch(FetchDescriptor<Restaurant>())
+        #expect(imported.count == 1)
+        let restoredRestaurant = try #require(imported.first)
+        let restoredVisits = restoredRestaurant.visits ?? []
+        // saveRestaurant creates an initial synthetic visit; both explicit visits plus that one are exported.
+        #expect(restoredVisits.count == 3)
+
+        let firstVisit = try #require(restoredVisits.first { $0.date == firstDate })
+        #expect(firstVisit.verdict == .repeatVisit)
+        #expect(firstVisit.dishesOrdered == "Huevos rotos, tarta de queso")
+        #expect(firstVisit.favoriteDishes == "Huevos rotos")
+        #expect(firstVisit.avoidDishes == "Postre casero")
+        #expect(firstVisit.costPerPerson == 28.5)
+        #expect(firstVisit.notes == "Muy bien")
+
+        let secondVisit = try #require(restoredVisits.first { $0.date == secondDate })
+        #expect(secondVisit.verdict == .liked)
+        #expect(secondVisit.dishesOrdered == "Croquetas")
+        #expect(secondVisit.favoriteDishes == "Croquetas")
+        #expect(secondVisit.avoidDishes == "Salsa picante")
+        #expect(secondVisit.costPerPerson == 19.95)
+        #expect(secondVisit.notes == "Repetir")
+
+        RestaurantExporter.cleanupBackupFile()
+    }
+
+    // MARK: - Shared inbox & anonymous voter reset
+
+    @Test("SharedInboxStore.clearAll removes any pending shared place")
+    @MainActor
+    func sharedInboxClearAll() {
+        SharedInboxStore.savePending(PendingSharedPlace(
+            name: "Bar de Prueba",
+            websiteURL: "https://example.com",
+            notes: "Compartido",
+            createdAt: .now
+        ))
+        SharedInboxStore.clearAll()
+        #expect(SharedInboxStore.consumePending() == nil)
+        // Clearing an already empty inbox is a safe no-op.
+        SharedInboxStore.clearAll()
+        #expect(SharedInboxStore.consumePending() == nil)
+    }
+
+    @Test("RankingService.resetAnonymousVoterToken disables ranking participation")
+    @MainActor
+    func resetAnonymousVoterTokenDisablesParticipation() {
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: RankingService.participationKey)
+        defer {
+            if let previous {
+                defaults.set(previous, forKey: RankingService.participationKey)
+            } else {
+                defaults.removeObject(forKey: RankingService.participationKey)
+            }
+        }
+
+        defaults.set(true, forKey: RankingService.participationKey)
+        #expect(RankingService.isParticipationEnabled)
+
+        RankingService.resetAnonymousVoterToken()
+        #expect(defaults.object(forKey: RankingService.participationKey) as? Bool == false)
+        #expect(!RankingService.isParticipationEnabled)
     }
 }

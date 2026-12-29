@@ -12,6 +12,7 @@ function securityHeaders(extra = {}) {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     ...extra,
   };
 }
@@ -72,6 +73,10 @@ export default {
     const url = new URL(request.url);
     const clientIP = request.headers.get("CF-Connecting-IP") || "unknown";
 
+    if (request.method === "GET" && url.pathname === "/health") {
+      return jsonResponse({ ok: true, service: "paladares-ranking" });
+    }
+
     if (request.method === "GET" && url.pathname === "/rankings") {
       const limitParam = Number.parseInt(url.searchParams.get("limit") || "25", 10);
       const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 50) : 25;
@@ -104,13 +109,33 @@ export default {
 
     if (url.pathname === "/vote" && (request.method === "POST" || request.method === "DELETE")) {
       if (typeof env.VOTER_PEPPER !== "string" || env.VOTER_PEPPER.length < 16) {
+        console.error(JSON.stringify({
+          event: "server_misconfigured",
+          service: "paladares-ranking",
+          method: request.method,
+          path: url.pathname,
+        }));
         return jsonResponse({ error: "server_misconfigured" }, 500);
       }
 
       if (env.RATE_LIMITER) {
         const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
-        if (!success) return jsonResponse({ error: "rate_limited" }, 429);
+        if (!success) {
+          console.warn(JSON.stringify({
+            event: "rate_limited",
+            service: "paladares-ranking",
+            method: request.method,
+            path: url.pathname,
+          }));
+          return jsonResponse({ error: "rate_limited" }, 429);
+        }
       } else if (!checkIsolateRateLimit(clientIP)) {
+        console.warn(JSON.stringify({
+          event: "rate_limited",
+          service: "paladares-ranking",
+          method: request.method,
+          path: url.pathname,
+        }));
         return jsonResponse({ error: "rate_limited" }, 429);
       }
 

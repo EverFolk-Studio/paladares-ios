@@ -33,4 +33,10 @@ enum SharedInboxStore {
         try? FileManager.default.removeItem(at: url)
         return decoded
     }
+
+    /// Removes any pending shared place from the App Group inbox.
+    static func clearAll() {
+        guard let url = inboxURL else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
 }
