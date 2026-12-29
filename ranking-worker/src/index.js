@@ -1,7 +1,61 @@
 const VALID_VERDICTS = new Set(["repeat", "want_to_try", "disliked", "liked"]);
+const PLACE_KEY_REGEX = /^[a-zA-Z0-9._:-]{4,80}$/;
+const MAX_BODY_BYTES = 4096;
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_WRITE_REQ = 30;
+const ipWriteHits = new Map();
+
+function securityHeaders(extra = {}) {
+  return {
+    "Content-Type": "application/json; charset=utf-8",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    ...extra,
+  };
+}
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: securityHeaders(),
+  });
+}
+
+function checkIsolateRateLimit(ip) {
+  const now = Date.now();
+  const entry = ipWriteHits.get(ip);
+  if (!entry || now - entry.windowStart > RATE_WINDOW_MS) {
+    if (ipWriteHits.size > 1000) ipWriteHits.clear();
+    ipWriteHits.set(ip, { windowStart: now, count: 1 });
+    return true;
+  }
+  if (entry.count >= RATE_MAX_WRITE_REQ) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
+
+async function readBoundedJson(request) {
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return { error: "payload_too_large", status: 413 };
+  }
+  const text = await request.text();
+  if (text.length > MAX_BODY_BYTES) {
+    return { error: "payload_too_large", status: 413 };
+  }
+  try {
+    return { data: JSON.parse(text) };
+  } catch {
+    return { error: "invalid_json", status: 400 };
+  }
+}
 
 async function hashVoter(voterToken, pepper) {
-  const bytes = new TextEncoder().encode(`${voterToken}:${pepper || "paladares-default-pepper"}`);
+  const bytes = new TextEncoder().encode(`${voterToken}:${pepper}`);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -16,6 +70,7 @@ function cleanText(value, maxLen) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const clientIP = request.headers.get("CF-Connecting-IP") || "unknown";
 
     if (request.method === "GET" && url.pathname === "/rankings") {
       const limitParam = Number.parseInt(url.searchParams.get("limit") || "25", 10);
@@ -39,7 +94,7 @@ export default {
         ).bind(limit),
       ]);
 
-      return Response.json({
+      return jsonResponse({
         repeat: repeatRes.results || [],
         wantToTry: wantRes.results || [],
         disliked: dislikedRes.results || [],
@@ -47,85 +102,91 @@ export default {
       });
     }
 
-    if (request.method === "POST" && url.pathname === "/vote") {
-      let body;
-      try {
-        body = await request.json();
-      } catch {
-        return Response.json({ error: "invalid_json" }, { status: 400 });
+    if (url.pathname === "/vote" && (request.method === "POST" || request.method === "DELETE")) {
+      if (typeof env.VOTER_PEPPER !== "string" || env.VOTER_PEPPER.length < 16) {
+        return jsonResponse({ error: "server_misconfigured" }, 500);
       }
 
+      if (env.RATE_LIMITER) {
+        const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
+        if (!success) return jsonResponse({ error: "rate_limited" }, 429);
+      } else if (!checkIsolateRateLimit(clientIP)) {
+        return jsonResponse({ error: "rate_limited" }, 429);
+      }
+
+      const parsed = await readBoundedJson(request);
+      if (parsed.error) return jsonResponse({ error: parsed.error }, parsed.status);
+      const body = parsed.data;
+
+      if (request.method === "POST") {
+        const placeKey = cleanText(body?.placeKey, 80);
+        const name = cleanText(body?.name, 120);
+        const neighborhood = cleanText(body?.neighborhood, 100);
+        const cuisine = cleanText(body?.cuisine, 60);
+        const verdict = cleanText(body?.verdict, 20);
+        const voterToken = cleanText(body?.voterToken, 128);
+        const latitude = Number(body?.latitude);
+        const longitude = Number(body?.longitude);
+
+        const validCoordinates =
+          Number.isFinite(latitude) &&
+          Number.isFinite(longitude) &&
+          latitude >= -90 &&
+          latitude <= 90 &&
+          longitude >= -180 &&
+          longitude <= 180 &&
+          !(latitude === 0 && longitude === 0);
+
+        if (
+          !PLACE_KEY_REGEX.test(placeKey) ||
+          !name ||
+          !VALID_VERDICTS.has(verdict) ||
+          voterToken.length < 16 ||
+          !validCoordinates
+        ) {
+          return jsonResponse({ error: "invalid_payload" }, 400);
+        }
+
+        const voterHash = await hashVoter(voterToken, env.VOTER_PEPPER);
+        const now = new Date().toISOString();
+
+        await env.DB.batch([
+          env.DB.prepare(
+            `INSERT INTO places (place_key, name, neighborhood, cuisine, latitude, longitude, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(place_key) DO UPDATE SET
+               name = excluded.name,
+               neighborhood = CASE WHEN excluded.neighborhood != '' THEN excluded.neighborhood ELSE places.neighborhood END,
+               cuisine = CASE WHEN excluded.cuisine != '' THEN excluded.cuisine ELSE places.cuisine END,
+               updated_at = excluded.updated_at`
+          ).bind(placeKey, name, neighborhood, cuisine, latitude, longitude, now),
+
+          env.DB.prepare(
+            `INSERT INTO votes (place_key, voter_hash, verdict, updated_at)
+             VALUES (?, ?, ?, ?)
+             ON CONFLICT(place_key, voter_hash) DO UPDATE SET
+               verdict = excluded.verdict,
+               updated_at = excluded.updated_at`
+          ).bind(placeKey, voterHash, verdict, now),
+
+          env.DB.prepare(
+            `UPDATE places SET
+               repeat_count = (SELECT COUNT(*) FROM votes WHERE place_key = ? AND verdict = 'repeat'),
+               want_to_try_count = (SELECT COUNT(*) FROM votes WHERE place_key = ? AND verdict = 'want_to_try'),
+               disliked_count = (SELECT COUNT(*) FROM votes WHERE place_key = ? AND verdict = 'disliked'),
+               updated_at = ?
+             WHERE place_key = ?`
+          ).bind(placeKey, placeKey, placeKey, now, placeKey),
+        ]);
+
+        return jsonResponse({ ok: true });
+      }
+
+      // DELETE /vote
       const placeKey = cleanText(body?.placeKey, 80);
-      const name = cleanText(body?.name, 120);
-      const neighborhood = cleanText(body?.neighborhood, 100);
-      const cuisine = cleanText(body?.cuisine, 60);
-      const verdict = cleanText(body?.verdict, 20);
       const voterToken = cleanText(body?.voterToken, 128);
-      const latitude = Number(body?.latitude);
-      const longitude = Number(body?.longitude);
-
-      if (
-        !placeKey ||
-        !name ||
-        !VALID_VERDICTS.has(verdict) ||
-        voterToken.length < 16 ||
-        !Number.isFinite(latitude) ||
-        !Number.isFinite(longitude) ||
-        latitude < -90 ||
-        latitude > 90 ||
-        longitude < -180 ||
-        longitude > 180
-      ) {
-        return Response.json({ error: "invalid_payload" }, { status: 400 });
-      }
-
-      const voterHash = await hashVoter(voterToken, env.VOTER_PEPPER);
-      const now = new Date().toISOString();
-
-      await env.DB.batch([
-        env.DB.prepare(
-          `INSERT INTO places (place_key, name, neighborhood, cuisine, latitude, longitude, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(place_key) DO UPDATE SET
-             name = excluded.name,
-             neighborhood = CASE WHEN excluded.neighborhood != '' THEN excluded.neighborhood ELSE places.neighborhood END,
-             cuisine = CASE WHEN excluded.cuisine != '' THEN excluded.cuisine ELSE places.cuisine END,
-             updated_at = excluded.updated_at`
-        ).bind(placeKey, name, neighborhood, cuisine, latitude, longitude, now),
-
-        env.DB.prepare(
-          `INSERT INTO votes (place_key, voter_hash, verdict, updated_at)
-           VALUES (?, ?, ?, ?)
-           ON CONFLICT(place_key, voter_hash) DO UPDATE SET
-             verdict = excluded.verdict,
-             updated_at = excluded.updated_at`
-        ).bind(placeKey, voterHash, verdict, now),
-
-        env.DB.prepare(
-          `UPDATE places SET
-             repeat_count = (SELECT COUNT(*) FROM votes WHERE place_key = ? AND verdict = 'repeat'),
-             want_to_try_count = (SELECT COUNT(*) FROM votes WHERE place_key = ? AND verdict = 'want_to_try'),
-             disliked_count = (SELECT COUNT(*) FROM votes WHERE place_key = ? AND verdict = 'disliked'),
-             updated_at = ?
-           WHERE place_key = ?`
-        ).bind(placeKey, placeKey, placeKey, now, placeKey),
-      ]);
-
-      return Response.json({ ok: true });
-    }
-
-    if (request.method === "DELETE" && url.pathname === "/vote") {
-      let body;
-      try {
-        body = await request.json();
-      } catch {
-        return Response.json({ error: "invalid_json" }, { status: 400 });
-      }
-
-      const placeKey = cleanText(body?.placeKey, 80);
-      const voterToken = cleanText(body?.voterToken, 128);
-      if (!placeKey || voterToken.length < 16) {
-        return Response.json({ error: "invalid_payload" }, { status: 400 });
+      if (!PLACE_KEY_REGEX.test(placeKey) || voterToken.length < 16) {
+        return jsonResponse({ error: "invalid_payload" }, 400);
       }
 
       const voterHash = await hashVoter(voterToken, env.VOTER_PEPPER);
@@ -143,9 +204,9 @@ export default {
         ).bind(placeKey, placeKey, placeKey, now, placeKey),
       ]);
 
-      return Response.json({ ok: true });
+      return jsonResponse({ ok: true });
     }
 
-    return new Response("Not Found", { status: 404 });
+    return new Response("Not Found", { status: 404, headers: securityHeaders({ "Content-Type": "text/plain; charset=utf-8" }) });
   },
 };
