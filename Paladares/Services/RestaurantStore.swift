@@ -143,6 +143,7 @@ final class RestaurantStore {
 
         try commit("No se pudo guardar el restaurante.")
         spotlight.index(restaurant)
+        syncRankingVote(for: restaurant)
         return restaurant
     }
 
@@ -150,13 +151,22 @@ final class RestaurantStore {
         restaurant.verdict = restaurant.verdict == .repeatVisit ? .liked : .repeatVisit
         try commit("No se pudo guardar el cambio de valoración.")
         spotlight.index(restaurant)
+        syncRankingVote(for: restaurant)
     }
 
     func deleteRestaurant(_ restaurant: Restaurant) throws {
         let id = restaurant.id
+        let placeKey = RankingService.placeKey(
+            name: restaurant.name,
+            latitude: restaurant.latitude,
+            longitude: restaurant.longitude
+        )
         modelContext.delete(restaurant)
         try commit("No se pudo eliminar el restaurante.")
         spotlight.remove(id: id)
+        if let placeKey {
+            Task { await RankingService.shared.removeVote(for: placeKey) }
+        }
     }
 
     @discardableResult
@@ -183,6 +193,7 @@ final class RestaurantStore {
 
         try commit("No se pudo guardar la visita.")
         spotlight.index(restaurant)
+        syncRankingVote(for: restaurant)
         return visit
     }
 
@@ -197,6 +208,26 @@ final class RestaurantStore {
 
         try commit("No se pudo eliminar la visita.")
         spotlight.index(restaurant)
+        syncRankingVote(for: restaurant)
+    }
+
+    private func syncRankingVote(for restaurant: Restaurant) {
+        let name = restaurant.name
+        let neighborhood = restaurant.neighborhood
+        let cuisine = restaurant.cuisine
+        let latitude = restaurant.latitude
+        let longitude = restaurant.longitude
+        let verdict = restaurant.verdict
+        Task {
+            await RankingService.shared.syncVote(
+                name: name,
+                neighborhood: neighborhood,
+                cuisine: cuisine,
+                latitude: latitude,
+                longitude: longitude,
+                verdict: verdict
+            )
+        }
     }
 
     // MARK: - Helpers

@@ -38,8 +38,10 @@
 	<string>$(GITHUB_CLIENT_ID)</string>
 	<key>GITHUB_TOKEN_EXCHANGE_URL</key>
 	<string>$(GITHUB_TOKEN_EXCHANGE_URL)</string>
+	<key>RANKING_API_BASE_URL</key>
+	<string>$(RANKING_API_BASE_URL)</string>
 	<key>CFBundleVersion</key>
-	<string>17</string>
+	<string>18</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

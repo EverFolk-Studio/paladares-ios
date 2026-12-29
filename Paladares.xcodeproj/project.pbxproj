@@ -17,12 +17,14 @@
 		27444F94202A7E45E1F07002 /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B7D995339932E84680F429 /* WidgetSnapshotStore.swift */; };
 		2B2F2B99B2E5DB7F1EAC3EC2 /* PaladaresApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 938240BBAE70CC548C6CCD95 /* PaladaresApp.swift */; };
 		3082C748C3B8785070EBB0CF /* UserLocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AED9902D960BFDE6E5C68DA /* UserLocationProvider.swift */; };
+		3337D03DB11FC1BB6BB21836 /* RankingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99DEEE7EBDAF893ED9C7D980 /* RankingService.swift */; };
 		405EA0DE88F97FA9825D3765 /* VerdictBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515DEF35D5A957AD2C9003ED /* VerdictBadge.swift */; };
 		4D0C5804306412B8DBA84A8B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60D8D9F3E36A28F108068C87 /* ContentView.swift */; };
 		50249516B174C9F8981A3238 /* PlaceSearchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15E162F383891C0076B2EA0E /* PlaceSearchSheet.swift */; };
 		5B53F4EB4B549AD9F329B096 /* Restaurant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64687B03EB4BBC99D9B0F55E /* Restaurant.swift */; };
 		6D020CF679DC5580EE4FF0EE /* RestaurantListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86956666F9C9EC93F24FAA41 /* RestaurantListView.swift */; };
 		6EE3347F7C9860951D005963 /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B7D995339932E84680F429 /* WidgetSnapshotStore.swift */; };
+		70D4ADDE203D871116DE0667 /* RankingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4090DF4E65E9A5AAF529133 /* RankingView.swift */; };
 		79162189D093153F4EDEF471 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9B08B343D4C4139C410D0603 /* PrivacyInfo.xcprivacy */; };
 		800E77EFB28A3AD260A9C183 /* RestaurantExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E2DF407BBF56C809846B1F7 /* RestaurantExporter.swift */; };
 		87E5356F7D332D711A999EA4 /* PaladaresWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 730C56468C797CB5235E0378 /* PaladaresWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -96,6 +98,7 @@
 		86956666F9C9EC93F24FAA41 /* RestaurantListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantListView.swift; sourceTree = "<group>"; };
 		8C68B1FACC546B81426CBD06 /* VisitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitLog.swift; sourceTree = "<group>"; };
 		938240BBAE70CC548C6CCD95 /* PaladaresApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresApp.swift; sourceTree = "<group>"; };
+		99DEEE7EBDAF893ED9C7D980 /* RankingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingService.swift; sourceTree = "<group>"; };
 		9B08B343D4C4139C410D0603 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		9E2C12E2643A24BBA9A2E617 /* RestaurantStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantStore.swift; sourceTree = "<group>"; };
 		A3FD0FBDB07D7D29731BCAFB /* RestaurantFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantFilter.swift; sourceTree = "<group>"; };
@@ -107,6 +110,7 @@
 		D476DB48DC0E9076A20FB0FF /* RestaurantFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantFormView.swift; sourceTree = "<group>"; };
 		DE91CE4A642D16FC940CC21C /* BentoStatsHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoStatsHeader.swift; sourceTree = "<group>"; };
 		DEA1736894CE492559228BE2 /* RestaurantMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantMapView.swift; sourceTree = "<group>"; };
+		E4090DF4E65E9A5AAF529133 /* RankingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingView.swift; sourceTree = "<group>"; };
 		E90DBCCD13325995BD777CB7 /* AccountSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -168,6 +172,7 @@
 				555CF126BE05423474362337 /* LiquidGlassTheme.swift */,
 				15E162F383891C0076B2EA0E /* PlaceSearchSheet.swift */,
 				6DEF9CD907FB14D6F665DAD7 /* PrivacyInfoSheet.swift */,
+				E4090DF4E65E9A5AAF529133 /* RankingView.swift */,
 				3A9A320F2FC27AF7CE4E62AD /* RestaurantDetailView.swift */,
 				D476DB48DC0E9076A20FB0FF /* RestaurantFormView.swift */,
 				86956666F9C9EC93F24FAA41 /* RestaurantListView.swift */,
@@ -193,6 +198,7 @@
 				7271E7256E9F53E212417FEE /* ImageProcessor.swift */,
 				B24D09E8D4DD3B3401B8DE76 /* PaladaresIntents.swift */,
 				B877B86BBA4E89EF5B18A431 /* PlaceSearchEngine.swift */,
+				99DEEE7EBDAF893ED9C7D980 /* RankingService.swift */,
 				0E2DF407BBF56C809846B1F7 /* RestaurantExporter.swift */,
 				A3FD0FBDB07D7D29731BCAFB /* RestaurantFilter.swift */,
 				9E2C12E2643A24BBA9A2E617 /* RestaurantStore.swift */,
@@ -360,6 +366,8 @@
 				DBE67B88658BCE92C0B5ECA0 /* PlaceSearchEngine.swift in Sources */,
 				50249516B174C9F8981A3238 /* PlaceSearchSheet.swift in Sources */,
 				B757BE609EFAF2BCE68F27C7 /* PrivacyInfoSheet.swift in Sources */,
+				3337D03DB11FC1BB6BB21836 /* RankingService.swift in Sources */,
+				70D4ADDE203D871116DE0667 /* RankingView.swift in Sources */,
 				5B53F4EB4B549AD9F329B096 /* Restaurant.swift in Sources */,
 				C285E33CD6C250088B671E16 /* RestaurantDetailView.swift in Sources */,
 				800E77EFB28A3AD260A9C183 /* RestaurantExporter.swift in Sources */,
@@ -397,7 +405,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PaladaresWidget/PaladaresWidget.entitlements;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PaladaresWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -622,7 +630,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PaladaresWidget/PaladaresWidget.entitlements;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PaladaresWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

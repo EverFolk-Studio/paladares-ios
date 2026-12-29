@@ -9,6 +9,7 @@ struct PaladaresApp: App {
     private let modelContainer: ModelContainer
     @State private var locationProvider = UserLocationProvider()
     @State private var authStore = AuthSessionStore()
+    @State private var rankingService = RankingService.shared
 
     init() {
         let schema = Schema(versionedSchema: PaladaresSchemaV1.self)
@@ -64,6 +65,7 @@ struct PaladaresApp: App {
             ContentView()
                 .environment(locationProvider)
                 .environment(authStore)
+                .environment(rankingService)
         }
         .modelContainer(modelContainer)
     }

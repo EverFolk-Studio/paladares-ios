@@ -4,6 +4,7 @@ import SwiftUI
 private enum AppTab: Hashable {
     case list
     case map
+    case ranking
 }
 
 /// Root tab container switching between the restaurant list and interactive map.
@@ -25,6 +26,12 @@ struct ContentView: View {
                     Label("Mapa", systemImage: "map")
                 }
                 .tag(AppTab.map)
+
+            RankingView()
+                .tabItem {
+                    Label("Clasificación", systemImage: "trophy")
+                }
+                .tag(AppTab.ranking)
         }
         .tint(.accentColor)
         .environment(catalog)
@@ -53,5 +60,6 @@ struct ContentView: View {
     ContentView()
         .environment(UserLocationProvider())
         .environment(AuthSessionStore())
+        .environment(RankingService.shared)
         .modelContainer(for: [Restaurant.self, VisitLog.self], inMemory: true)
 }

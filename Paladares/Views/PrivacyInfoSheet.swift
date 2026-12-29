@@ -8,6 +8,7 @@ struct PrivacyInfoSheet: View {
 
     @State private var exportURL: URL?
     @State private var spotlightEnabled: Bool = SpotlightIndexer.isEnabled
+    @State private var rankingEnabled: Bool = RankingService.isParticipationEnabled
 
     private let privacyPolicyURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/PrivacyPolicy.md")!
 
@@ -45,6 +46,13 @@ struct PrivacyInfoSheet: View {
                     }
                     .onChange(of: spotlightEnabled) { _, newValue in
                         SpotlightIndexer.setEnabled(newValue, restaurants: restaurants)
+                    }
+
+                    Toggle(isOn: $rankingEnabled) {
+                        Label("Clasificación global anónima", systemImage: "trophy")
+                    }
+                    .onChange(of: rankingEnabled) { _, newValue in
+                        RankingService.setParticipationEnabled(newValue)
                     }
                 }
 

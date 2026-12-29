@@ -5,4 +5,7 @@ DEVELOPMENT_TEAM = YOUR_TEAM_ID
 // GOOGLE_IOS_CLIENT_ID = your-client-id.apps.googleusercontent.com
 // GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.your-client-id
 // GITHUB_CLIENT_ID = your-github-oauth-client-id
-// GITHUB_TOKEN_EXCHANGE_URL = https://your-worker.example.com/github/token
+// GITHUB_TOKEN_EXCHANGE_URL = https:/$()/your-worker.example.com
+
+// Optional anonymous global rankings Worker URL:
+// RANKING_API_BASE_URL = https:/$()/paladares-ranking.example.workers.dev

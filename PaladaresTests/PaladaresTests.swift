@@ -490,4 +490,28 @@ struct PaladaresTests {
         store.deleteAccount()
         #expect(store.session == nil)
     }
+
+    @Test("RankingService requires coordinates for placeKey and decodes global rankings")
+    @MainActor
+    func rankingPlaceKeyAndDecoding() throws {
+        #expect(RankingService.placeKey(name: "Manual", latitude: nil, longitude: nil) == nil)
+
+        let key1 = RankingService.placeKey(name: "  Café Bráva ", latitude: 40.43981, longitude: -3.69921)
+        let key2 = RankingService.placeKey(name: "cafe brava", latitude: 40.43984, longitude: -3.69924)
+        #expect(key1 != nil)
+        #expect(key1 == key2)
+
+        let json = """
+        {
+          "repeat": [{"id": "abc", "name": "Casa Brava", "neighborhood": "Chamberí", "cuisine": "Española", "count": 14}],
+          "wantToTry": [{"id": "def", "name": "Asador El Roble", "neighborhood": "Centro", "cuisine": "Carnes", "count": 9}],
+          "disliked": [{"id": "ghi", "name": "Sitio X", "neighborhood": "Sol", "cuisine": "Fusión", "count": 3}],
+          "updatedAt": "2026-12-29T20:00:00Z"
+        }
+        """
+        let decoded = try JSONDecoder().decode(GlobalRankings.self, from: Data(json.utf8))
+        #expect(decoded.entries(for: .repeatVisit).first?.count == 14)
+        #expect(decoded.entries(for: .wantToTry).first?.name == "Asador El Roble")
+        #expect(decoded.entries(for: .disliked).first?.count == 3)
+    }
 }
