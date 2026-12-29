@@ -1,25 +1,31 @@
 # Política de Privacidad — Paladares
 
-**Responsable:** EverFolk Studio  
-**Última actualización:** 13 de diciembre de 2026
+**Responsable:** EverFolk Studio (`[DIRECCIÓN POSTAL / JURISDICCIÓN]`)  
+**Última actualización:** 29 de diciembre de 2026
 
-Paladares está diseñada con la privacidad como principio fundamental.
+Paladares está diseñada con la privacidad como principio fundamental y minimización estricta de datos.
 
-## Datos almacenados
-- Los restaurantes, valoraciones, notas, platos favoritos, fotografías y ubicaciones que guardas se almacenan **exclusivamente** en tu dispositivo mediante SwiftData.
-- El desarrollador no tiene acceso a tus datos ni opera servidores externos propios.
-- Si decides exportar tus datos en formato JSON desde la app, tú controlas el destino del archivo generado.
+## Datos almacenados y periodo de conservación
+- **Datos locales e iCloud:** Los restaurantes, valoraciones, visitas, platos, fotografías y ubicaciones que guardas se almacenan en tu dispositivo mediante SwiftData y, si tienes iCloud activo, se sincronizan en tu contenedor privado de **Apple CloudKit**. Se conservan únicamente mientras tú los mantengas en tu dispositivo o iCloud; puedes exportarlos en JSON o eliminarlos por completo en cualquier momento desde *Privacidad y datos*.
+- **Inicio de sesión opcional (Apple, Google, GitHub):** No es obligatorio crear cuenta. Si decides iniciar sesión, solo almacenamos localmente tu identificador de proveedor, nombre visible y correo (si el proveedor lo comparte), junto con la marca temporal de tu consentimiento a los Términos y Privacidad. Puedes cerrar sesión o eliminar tu cuenta local en cualquier momento desde *Cuenta*.
+- **Clasificación global anónima (opcional):** Si activas la participación en la clasificación, se envía únicamente el identificador de lugar verificado en Apple Maps, su categoría/barrio, coordenadas del establecimiento y un token anónimo derivado mediante hash SHA-256 con sal (`voter_hash`), sin datos personales ni historial de quién ha votado.
 
 ## Ubicación y búsqueda de lugares
-- Paladares utiliza Apple MapKit para buscar restaurantes y mostrar sus ubicaciones en el mapa.
-- La ubicación solo se solicita cuando estás usando la app (`NSLocationWhenInUseUsageDescription`) para centrar el mapa y mostrar resultados cercanos.
+- Paladares utiliza **Apple MapKit** para buscar restaurantes y mostrar distancias/mapas.
+- El acceso continuo opcional (*«Avisarme al pasar cerca de un Por probar»*) funciona mediante geovallas locales en tu iPhone (`CLCircularRegion`), sin enviar tu ubicación en tiempo real a ningún servidor.
 
-## Analítica y seguimiento
-- Paladares no incluye rastreadores de terceros, SDKs publicitarios ni telemetría de comportamiento.
+## Analítica, cookies y seguimiento
+- Paladares no incluye rastreadores de terceros, SDKs publicitarios, cookies de seguimiento ni telemetría de comportamiento (`PrivacyInfo.xcprivacy`).
 
-## Contacto, soporte y avisos DMCA
-Si tienes preguntas sobre esta política de privacidad, necesitas soporte o deseas enviar una notificación de derechos de autor (DMCA):
+## Subprocesadores de datos
+Solo intervienen los siguientes proveedores técnicos según las funciones que decidas usar:
+- **Apple Inc.** (iCloud/CloudKit, MapKit, Sign in with Apple, StoreKit 2).
+- **Cloudflare, Inc.** (Workers y base D1 para la clasificación anónima opcional y el intercambio OAuth de GitHub).
+- **Google LLC** y **GitHub, Inc.** (únicamente si eliges iniciar sesión con esos proveedores).
+
+## Tus derechos, contacto y avisos DMCA
+Puedes exportar todos tus datos en JSON o borrarlos desde la propia app (*Privacidad*). Para ejercer derechos de acceso, supresión, soporte o enviar notificaciones de derechos de autor (DMCA):
 - **Empresa / Desarrollador:** EverFolk Studio
-- **Correo de contacto:** [contact@everfolkstudio.es](mailto:contact@everfolkstudio.es)
+- **Correo de contacto y privacidad:** [contact@everfolkstudio.es](mailto:contact@everfolkstudio.es)
 - **Notificaciones DMCA:** [copyright@everfolkstudio.es](mailto:copyright@everfolkstudio.es)
 - **Soporte en GitHub:** https://github.com/EverFolk-Studio/paladares-ios/issues

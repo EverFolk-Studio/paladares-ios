@@ -15,123 +15,20 @@ struct PrivacyInfoSheet: View {
     @State private var reminderEnabled: Bool = ReminderService.isEnabled
     @State private var proximityEnabled: Bool = ProximityReminderService.isEnabled
     @State private var showingImporter = false
+    @State private var showingDeleteAllDataConfirmation = false
     @State private var importAlertMessage: String?
     @State private var tipJar = TipJarStore.shared
 
     private let privacyPolicyURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/PrivacyPolicy.md")!
+    private let termsOfServiceURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/TermsOfService.md")!
 
     var body: some View {
         NavigationStack {
             List {
-                Section {
-
-                    Label {
-                        Text("Tus restaurantes, notas y fotos se guardan de forma privada en tu dispositivo mediante SwiftData.")
-                    } icon: {
-                        Image(systemName: "lock.shield.fill")
-                            .foregroundStyle(.blue)
-                    }
-
-                    Label {
-                        Text("Paladares no recopila analítica, no incluye rastreadores ni comparte datos con terceros.")
-                    } icon: {
-                        Image(systemName: "hand.raised.fill")
-                            .foregroundStyle(.green)
-                    }
-
-                    Label {
-                        Text("La ubicación se usa para mostrar restaurantes cercanos en el mapa y, si lo activas, para avisarte al pasar cerca de un «Por probar». Es opcional y 100% local: nunca sale de tu dispositivo.")
-                    } icon: {
-                        Image(systemName: "location.fill")
-                            .foregroundStyle(.orange)
-                    }
-
-                    Link(destination: privacyPolicyURL) {
-                        Label("Leer Política de Privacidad completa", systemImage: "doc.text")
-                    }
-
-                    Toggle(isOn: $spotlightEnabled) {
-                        Label("Indexar en búsqueda Spotlight", systemImage: "magnifyingglass")
-                    }
-                    .onChange(of: spotlightEnabled) { _, newValue in
-                        SpotlightIndexer.setEnabled(newValue, restaurants: restaurants)
-                    }
-
-                    Toggle(isOn: $rankingEnabled) {
-                        Label("Clasificación global anónima", systemImage: "trophy")
-                    }
-                    .onChange(of: rankingEnabled) { _, newValue in
-                        RankingService.setParticipationEnabled(newValue)
-                    }
-
-                    Toggle(isOn: $reminderEnabled) {
-                        Label("Recordatorio semanal (Por probar)", systemImage: "bell.badge")
-                    }
-                    .onChange(of: reminderEnabled) { _, newValue in
-                        Task {
-                            let finalState = await ReminderService.setEnabled(newValue, restaurants: restaurants)
-                            if finalState != newValue {
-                                reminderEnabled = finalState
-                            }
-                        }
-                    }
-
-                    Toggle(isOn: $proximityEnabled) {
-                        Label("Avisarme al pasar cerca de un «Por probar»", systemImage: "mappin.and.ellipse")
-                    }
-                    .onChange(of: proximityEnabled) { _, newValue in
-                        Task {
-                            if newValue {
-                                locationProvider.requestPermissionIfNeeded()
-                            }
-                            let finalState = await ProximityReminderService.shared.setEnabled(
-                                newValue,
-                                restaurants: restaurants,
-                                around: locationProvider.currentCoordinate
-                            )
-                            if finalState != newValue {
-                                proximityEnabled = finalState
-                            }
-                        }
-                    }
-                } header: {
-                    Text("Privacidad y datos")
-                } footer: {
-                    Text("El aviso al pasar cerca de un «Por probar» es opcional y 100% local: usa geovallas de ~350 m en tu iPhone (máximo 20 restaurantes cercanos) y como mucho un aviso cada 24 h por restaurante. Puedes desactivarlo cuando quieras.")
-                }
-
-                Section("Copia de seguridad") {
-                    if let exportURL, !restaurants.isEmpty {
-                        ShareLink(item: exportURL) {
-                            Label("Exportar restaurantes (JSON)", systemImage: "square.and.arrow.up")
-                        }
-                    } else {
-                        Label("Añade restaurantes para poder exportar", systemImage: "square.and.arrow.up")
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Button {
-                        showingImporter = true
-                    } label: {
-                        Label("Importar copia de seguridad (JSON)", systemImage: "square.and.arrow.down")
-                    }
-                }
-
+                privacySection
+                backupSection
                 tipJarSection
-
-                Section("Información legal y versión") {
-                    LabeledContent("Aplicación", value: "Paladares")
-                    LabeledContent("Desarrollador", value: "EverFolk Studio")
-                    LabeledContent(
-                        "Versión",
-                        value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
-                    )
-                    if let contactMailURL = URL(string: "mailto:contact@everfolkstudio.es") {
-                        Link(destination: contactMailURL) {
-                            Label("Contacto (contact@everfolkstudio.es) · DMCA (copyright@everfolkstudio.es)", systemImage: "envelope")
-                        }
-                    }
-                }
+                legalSection
             }
             .navigationTitle("Privacidad")
             .navigationBarTitleDisplayMode(.inline)
@@ -151,6 +48,18 @@ struct PrivacyInfoSheet: View {
             .onDisappear {
                 RestaurantExporter.cleanupBackupFile()
             }
+            .confirmationDialog(
+                "¿Borrar todos tus datos locales?",
+                isPresented: $showingDeleteAllDataConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Borrar todo", role: .destructive) {
+                    deleteAllLocalData()
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Se eliminarán todos tus restaurantes, visitas y copias de seguridad exportadas de este dispositivo, y se desactivarán los avisos por geovalla. Esta acción no se puede deshacer.")
+            }
             .fileImporter(
                 isPresented: $showingImporter,
                 allowedContentTypes: [.json],
@@ -165,6 +74,142 @@ struct PrivacyInfoSheet: View {
                 Button("Aceptar", role: .cancel) { importAlertMessage = nil }
             } message: {
                 Text(importAlertMessage ?? "")
+            }
+        }
+    }
+
+    private var privacySection: some View {
+        Section {
+            privacyInfoRow(
+                icon: "lock.shield.fill",
+                color: .blue,
+                text: "Tus restaurantes, notas y fotos se guardan de forma privada en tu dispositivo mediante SwiftData."
+            )
+            privacyInfoRow(
+                icon: "hand.raised.fill",
+                color: .green,
+                text: "Paladares no recopila analítica, no incluye rastreadores ni comparte datos con terceros."
+            )
+            privacyInfoRow(
+                icon: "location.fill",
+                color: .orange,
+                text: "La ubicación se usa para mostrar restaurantes cercanos en el mapa y, si lo activas, para avisarte al pasar cerca de un «Por probar». Es opcional y 100% local: nunca sale de tu dispositivo."
+            )
+            privacyInfoRow(
+                icon: "server.rack",
+                color: .teal,
+                text: "Retención y subprocesadores: Apple iCloud/MapKit/StoreKit, Cloudflare Workers/D1 para ranking anónimo opcional y Google/GitHub solo si inicias sesión. Tus datos se conservan únicamente mientras los mantengas guardados o hasta que los borres."
+            )
+
+            Link(destination: privacyPolicyURL) {
+                Label("Leer Política de Privacidad completa", systemImage: "doc.text")
+            }
+
+            Link(destination: termsOfServiceURL) {
+                Label("Leer Términos de Uso", systemImage: "doc.plaintext")
+            }
+
+            Toggle(isOn: $spotlightEnabled) {
+                Label("Indexar en búsqueda Spotlight", systemImage: "magnifyingglass")
+            }
+            .onChange(of: spotlightEnabled) { _, newValue in
+                SpotlightIndexer.setEnabled(newValue, restaurants: restaurants)
+            }
+
+            Toggle(isOn: $rankingEnabled) {
+                Label("Clasificación global anónima", systemImage: "trophy")
+            }
+            .onChange(of: rankingEnabled) { _, newValue in
+                RankingService.setParticipationEnabled(newValue)
+            }
+
+            Toggle(isOn: $reminderEnabled) {
+                Label("Recordatorio semanal (Por probar)", systemImage: "bell.badge")
+            }
+            .onChange(of: reminderEnabled) { _, newValue in
+                Task {
+                    let finalState = await ReminderService.setEnabled(newValue, restaurants: restaurants)
+                    if finalState != newValue {
+                        reminderEnabled = finalState
+                    }
+                }
+            }
+
+            Toggle(isOn: $proximityEnabled) {
+                Label("Avisarme al pasar cerca de un «Por probar»", systemImage: "mappin.and.ellipse")
+            }
+            .onChange(of: proximityEnabled) { _, newValue in
+                Task {
+                    if newValue {
+                        locationProvider.requestPermissionIfNeeded()
+                    }
+                    let finalState = await ProximityReminderService.shared.setEnabled(
+                        newValue,
+                        restaurants: restaurants,
+                        around: locationProvider.currentCoordinate
+                    )
+                    if finalState != newValue {
+                        proximityEnabled = finalState
+                    }
+                }
+            }
+        } header: {
+            Text("Privacidad y datos")
+        } footer: {
+            Text("El aviso al pasar cerca de un «Por probar» es opcional y 100% local: usa geovallas de ~350 m en tu iPhone (máximo 20 restaurantes cercanos) y como mucho un aviso cada 24 h por restaurante. Puedes desactivarlo cuando quieras.")
+        }
+    }
+
+    private func privacyInfoRow(icon: String, color: Color, text: String) -> some View {
+        Label {
+            Text(text)
+        } icon: {
+            Image(systemName: icon)
+                .foregroundStyle(color)
+        }
+    }
+
+    private var backupSection: some View {
+        Section {
+            if let exportURL, !restaurants.isEmpty {
+                ShareLink(item: exportURL) {
+                    Label("Exportar restaurantes (JSON)", systemImage: "square.and.arrow.up")
+                }
+            } else {
+                Label("Añade restaurantes para poder exportar", systemImage: "square.and.arrow.up")
+                    .foregroundStyle(.secondary)
+            }
+
+            Button {
+                showingImporter = true
+            } label: {
+                Label("Importar copia de seguridad (JSON)", systemImage: "square.and.arrow.down")
+            }
+
+            Button(role: .destructive) {
+                showingDeleteAllDataConfirmation = true
+            } label: {
+                Label("Borrar todos mis datos locales", systemImage: "trash")
+            }
+        } header: {
+            Text("Copia de seguridad")
+        } footer: {
+            Text("El borrado elimina de este dispositivo todos tus restaurantes, visitas, copias exportadas e indexación, y desactiva las geovallas locales. No afecta a otros dispositivos sincronizados con iCloud.")
+        }
+    }
+
+    private var legalSection: some View {
+        Section("Información legal y versión") {
+            LabeledContent("Aplicación", value: "Paladares")
+            LabeledContent("Desarrollador", value: "EverFolk Studio")
+            LabeledContent(
+                "Versión",
+                value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
+            )
+            if let contactMailURL = URL(string: "mailto:contact@everfolkstudio.es") {
+                Link(destination: contactMailURL) {
+                    Label("Contacto (contact@everfolkstudio.es) · DMCA (copyright@everfolkstudio.es)", systemImage: "envelope")
+                }
             }
         }
     }
@@ -255,6 +300,34 @@ struct PrivacyInfoSheet: View {
             }
         } header: {
             Text("Apoya a Paladares")
+        } footer: {
+            Text("Compras consumibles de pago único, sin renovación automática ni costes ocultos. Los reembolsos se gestionan a través de Apple (reportaproblem.apple.com).")
+        }
+    }
+
+    @MainActor
+    private func deleteAllLocalData() {
+        do {
+            let visits = try modelContext.fetch(FetchDescriptor<VisitLog>())
+            for visit in visits {
+                modelContext.delete(visit)
+            }
+            let allRestaurants = try modelContext.fetch(FetchDescriptor<Restaurant>())
+            for restaurant in allRestaurants {
+                modelContext.delete(restaurant)
+            }
+            try modelContext.save()
+        } catch {
+            importAlertMessage = "No se pudieron borrar todos los datos locales. Inténtalo de nuevo."
+        }
+
+        RestaurantExporter.cleanupExportedFiles()
+        exportURL = nil
+        SpotlightIndexer.removeAll()
+        RestaurantStore.syncWidgetSnapshot(from: modelContext)
+        proximityEnabled = false
+        Task { @MainActor in
+            _ = await ProximityReminderService.shared.setEnabled(false, restaurants: [])
         }
     }
 

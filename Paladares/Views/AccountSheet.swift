@@ -8,6 +8,10 @@ struct AccountSheet: View {
     @Environment(AuthSessionStore.self) private var authStore
 
     @State private var showingDeleteConfirmation = false
+    @State private var acceptedTerms = false
+
+    private let termsOfServiceURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/TermsOfService.md")!
+    private let privacyPolicyURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/PrivacyPolicy.md")!
 
     var body: some View {
         NavigationStack {
@@ -17,6 +21,7 @@ struct AccountSheet: View {
                     accountActionsSection
                 } else {
                     introSection
+                    consentSection
                     providersSection
                 }
 
@@ -63,24 +68,69 @@ struct AccountSheet: View {
         }
     }
 
+    private var consentSection: some View {
+        Section {
+            Toggle(isOn: $acceptedTerms) {
+                Text("He leído y acepto los Términos de Uso y la Política de Privacidad (uso para mayores de 13 años o con consentimiento parental).")
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityLabel("Acepto los Términos de Uso y la Política de Privacidad. Uso para mayores de 13 años o con consentimiento parental.")
+
+            VStack(alignment: .leading, spacing: 8) {
+                Link(destination: termsOfServiceURL) {
+                    Label("Leer Términos de Uso", systemImage: "doc.text")
+                }
+                Link(destination: privacyPolicyURL) {
+                    Label("Leer Política de Privacidad", systemImage: "hand.raised")
+                }
+            }
+            .font(.footnote)
+
+            if !acceptedTerms {
+                Label(
+                    "Debes aceptar los Términos de Uso y la Política de Privacidad para iniciar sesión.",
+                    systemImage: "info.circle"
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+            }
+        } header: {
+            Text("Términos y privacidad")
+        }
+    }
+
     private var providersSection: some View {
-        Section("Continuar con") {
+        Section {
             VStack(spacing: 12) {
                 SignInWithAppleButton(.continue) { request in
                     request.requestedScopes = [.fullName, .email]
                 } onCompletion: { result in
+                    guard acceptedTerms else { return }
+                    authStore.recordConsent()
                     authStore.handleAppleSignIn(result)
                 }
                 .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
                 .frame(height: 48)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .disabled(!acceptedTerms || authStore.isAuthenticating)
+                .opacity(!acceptedTerms || authStore.isAuthenticating ? 0.55 : 1)
+                .accessibilityHint(
+                    acceptedTerms
+                        ? "Inicia sesión con tu cuenta de Apple."
+                        : "Acepta primero los Términos de Uso y la Política de Privacidad."
+                )
 
                 Button {
+                    guard acceptedTerms else { return }
+                    authStore.recordConsent()
                     Task { await authStore.signInWithGoogle() }
                 } label: {
                     HStack(spacing: 10) {
                         GoogleGMark()
                             .frame(width: 20, height: 20)
+                            .accessibilityHidden(true)
                         Text("Continuar con Google")
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(Color(red: 0.12, green: 0.12, blue: 0.12))
@@ -95,14 +145,23 @@ struct AccountSheet: View {
                     )
                 }
                 .buttonStyle(.plain)
-                .disabled(authStore.isAuthenticating)
+                .disabled(!acceptedTerms || authStore.isAuthenticating)
+                .opacity(!acceptedTerms || authStore.isAuthenticating ? 0.55 : 1)
+                .accessibilityHint(
+                    acceptedTerms
+                        ? "Inicia sesión con tu cuenta de Google."
+                        : "Acepta primero los Términos de Uso y la Política de Privacidad."
+                )
 
                 Button {
+                    guard acceptedTerms else { return }
+                    authStore.recordConsent()
                     Task { await authStore.signInWithGitHub() }
                 } label: {
                     HStack(spacing: 10) {
                         GitHubOctocatMark()
                             .frame(width: 20, height: 20)
+                            .accessibilityHidden(true)
                         Text("Continuar con GitHub")
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(.white)
@@ -113,11 +172,19 @@ struct AccountSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .disabled(authStore.isAuthenticating)
+                .disabled(!acceptedTerms || authStore.isAuthenticating)
+                .opacity(!acceptedTerms || authStore.isAuthenticating ? 0.55 : 1)
+                .accessibilityHint(
+                    acceptedTerms
+                        ? "Inicia sesión con tu cuenta de GitHub."
+                        : "Acepta primero los Términos de Uso y la Política de Privacidad."
+                )
             }
             .padding(.vertical, 6)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+        } header: {
+            Text("Continuar con")
         }
     }
 
@@ -127,6 +194,12 @@ struct AccountSheet: View {
             LabeledContent("Nombre", value: session.displayName)
             if let email = session.email, !email.isEmpty {
                 LabeledContent("Correo", value: email)
+            }
+            if let consentDate = authStore.consentAcceptedAt {
+                LabeledContent(
+                    "Términos aceptados",
+                    value: consentDate.formatted(date: .abbreviated, time: .shortened)
+                )
             }
         }
     }

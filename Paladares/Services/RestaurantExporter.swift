@@ -208,6 +208,21 @@ enum RestaurantExporter {
         try? FileManager.default.removeItem(at: backupFileURL)
     }
 
+    /// Removes the backup file and every exported route package from the temporary directory.
+    static func cleanupExportedFiles() {
+        cleanupBackupFile()
+        let fileManager = FileManager.default
+        let tempDirectory = fileManager.temporaryDirectory
+        guard let items = try? fileManager.contentsOfDirectory(
+            at: tempDirectory,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        ) else { return }
+        for item in items where item.lastPathComponent.hasPrefix("paladares-ruta-") {
+            try? fileManager.removeItem(at: item)
+        }
+    }
+
     enum ImportError: LocalizedError, Sendable {
         case fileTooLarge
         case unreadableFile

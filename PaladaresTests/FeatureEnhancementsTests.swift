@@ -496,4 +496,76 @@ struct FeatureEnhancementsTests {
             #expect(!metadata.lowercased().contains(needle.lowercased()))
         }
     }
+
+    // MARK: - Consent, legal documents and deletion
+
+    @Test("AuthSessionStore records consent timestamp and clears it on account deletion")
+    @MainActor
+    func authConsentLifecycle() throws {
+        let suiteName = "paladares-consent-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let emptyConfig = OAuthConfiguration(
+            googleClientID: nil,
+            googleReversedClientID: nil,
+            githubClientID: nil,
+            githubTokenExchangeURL: nil
+        )
+
+        let store = AuthSessionStore(configuration: emptyConfig, defaults: defaults)
+        #expect(store.consentAcceptedAt == nil)
+        #expect(!store.hasAcceptedConsent)
+
+        let acceptedAt = Date(timeIntervalSince1970: 1_800_000_000)
+        store.recordConsent(acceptedAt: acceptedAt)
+        #expect(store.consentAcceptedAt == acceptedAt)
+        #expect(store.hasAcceptedConsent)
+        #expect(defaults.object(forKey: AuthSessionStore.consentAcceptedAtKey) as? Date == acceptedAt)
+
+        // Consent persists across store instances until the account is deleted.
+        let reloaded = AuthSessionStore(configuration: emptyConfig, defaults: defaults)
+        #expect(reloaded.consentAcceptedAt == acceptedAt)
+        #expect(reloaded.hasAcceptedConsent)
+
+        store.deleteAccount()
+        #expect(store.consentAcceptedAt == nil)
+        #expect(!store.hasAcceptedConsent)
+        #expect(defaults.object(forKey: AuthSessionStore.consentAcceptedAtKey) == nil)
+    }
+
+    @Test("Legal documents TermsOfService.md and PrivacyPolicy.md exist without sensitive data")
+    func legalDocumentsExistWithoutSensitiveData() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let forbidden = [
+            "/Users/",
+            "/private/var/",
+            "sk_live_",
+            "sk_test_",
+            "BEGIN PRIVATE KEY",
+            "Bearer ",
+            "secret",
+            "password",
+        ]
+
+        var contents: [String: String] = [:]
+        for fileName in ["TermsOfService.md", "PrivacyPolicy.md"] {
+            let url = root.appendingPathComponent(fileName)
+            #expect(FileManager.default.fileExists(atPath: url.path), "\(fileName) must exist at repo root")
+            let content = try String(contentsOf: url, encoding: .utf8)
+            #expect(content.count > 200)
+            for needle in forbidden {
+                #expect(
+                    !content.lowercased().contains(needle.lowercased()),
+                    "\(fileName) must not contain \(needle)"
+                )
+            }
+            contents[fileName] = content
+        }
+
+        #expect(contents["TermsOfService.md"]?.contains("reportaproblem.apple.com") == true)
+        #expect(contents["PrivacyPolicy.md"]?.contains("contact@everfolkstudio.es") == true)
+    }
 }

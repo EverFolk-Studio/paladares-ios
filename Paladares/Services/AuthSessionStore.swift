@@ -95,15 +95,30 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
     private(set) var isAuthenticating = false
     var errorMessage: String?
 
+    /// Timestamp of the user's explicit acceptance of the Terms of Service and Privacy Policy.
+    private(set) var consentAcceptedAt: Date?
+    var hasAcceptedConsent: Bool { consentAcceptedAt != nil }
+
+    static let consentAcceptedAtKey = "paladares.auth.consentAcceptedAt"
+
     let configuration: OAuthConfiguration
+    private let defaults: UserDefaults
     private let keychainService = "es.everfolkstudio.paladares.auth"
     private let keychainAccount = "currentSession"
     private var activeWebSession: ASWebAuthenticationSession?
 
-    init(configuration: OAuthConfiguration = .fromBundle()) {
+    init(configuration: OAuthConfiguration = .fromBundle(), defaults: UserDefaults = .standard) {
         self.configuration = configuration
+        self.defaults = defaults
+        self.consentAcceptedAt = defaults.object(forKey: Self.consentAcceptedAtKey) as? Date
         super.init()
         self.session = loadSessionFromKeychain()
+    }
+
+    /// Records explicit consent to the Terms of Service and Privacy Policy with a timestamp.
+    func recordConsent(acceptedAt: Date = .now) {
+        consentAcceptedAt = acceptedAt
+        defaults.set(acceptedAt, forKey: Self.consentAcceptedAtKey)
     }
 
     func handleAppleSignIn(_ result: Result<ASAuthorization, Error>) {
@@ -242,6 +257,8 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
     func deleteAccount() {
         deleteSessionFromKeychain()
         session = nil
+        consentAcceptedAt = nil
+        defaults.removeObject(forKey: Self.consentAcceptedAtKey)
         errorMessage = nil
     }
 
