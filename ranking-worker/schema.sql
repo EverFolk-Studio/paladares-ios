@@ -22,3 +22,5 @@ CREATE TABLE IF NOT EXISTS votes (
   updated_at TEXT NOT NULL,
   PRIMARY KEY (place_key, voter_hash)
 );
+
+CREATE INDEX IF NOT EXISTS idx_votes_place_verdict ON votes (place_key, verdict);

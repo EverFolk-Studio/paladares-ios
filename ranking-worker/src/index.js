@@ -18,10 +18,10 @@ function securityHeaders(extra = {}) {
   };
 }
 
-function jsonResponse(data, status = 200) {
+function jsonResponse(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: securityHeaders(),
+    headers: securityHeaders(extraHeaders),
   });
 }
 
@@ -100,12 +100,16 @@ export default {
         ).bind(limit),
       ]);
 
-      return jsonResponse({
-        repeat: repeatRes.results || [],
-        wantToTry: wantRes.results || [],
-        disliked: dislikedRes.results || [],
-        updatedAt: new Date().toISOString(),
-      });
+      return jsonResponse(
+        {
+          repeat: repeatRes.results || [],
+          wantToTry: wantRes.results || [],
+          disliked: dislikedRes.results || [],
+          updatedAt: new Date().toISOString(),
+        },
+        200,
+        { "Cache-Control": "public, max-age=30, s-maxage=60" }
+      );
     }
 
     if (url.pathname === "/vote" && (request.method === "POST" || request.method === "DELETE")) {

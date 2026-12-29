@@ -270,6 +270,16 @@ await test("oauth-worker mock RATE_LIMITER denying request returns 429", async (
   assert.equal(data.error, "rate_limited");
 });
 
+await test("ranking-worker GET /rankings sets short public edge Cache-Control", async () => {
+  const db = {
+    prepare: () => ({ bind: () => ({}) }),
+    batch: async () => [{ results: [] }, { results: [] }, { results: [] }],
+  };
+  const res = await rankingWorker.fetch(new Request("https://ranking.example/rankings"), { DB: db });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Cache-Control"), "public, max-age=30, s-maxage=60");
+});
+
 if (process.exitCode) {
   console.error(`FAILED (${passed} passed before failure)`);
 } else {
