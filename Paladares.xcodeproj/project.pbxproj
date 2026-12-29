@@ -54,12 +54,14 @@
 		B5F66B13DD6DCD31CE13C910 /* RoutesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFD6165B1942C70C8B43452 /* RoutesView.swift */; };
 		B757BE609EFAF2BCE68F27C7 /* PrivacyInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF9CD907FB14D6F665DAD7 /* PrivacyInfoSheet.swift */; };
 		C285E33CD6C250088B671E16 /* RestaurantDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A9A320F2FC27AF7CE4E62AD /* RestaurantDetailView.swift */; };
+		CD2D6713F8E36AC7D8599BDA /* AnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5542A94A95724F496304005 /* AnalyticsService.swift */; };
 		CFE819D228E756CAD069B713 /* RestaurantFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3FD0FBDB07D7D29731BCAFB /* RestaurantFilter.swift */; };
 		D817F5E48D4F1066776093F4 /* RestaurantStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E2C12E2643A24BBA9A2E617 /* RestaurantStore.swift */; };
 		DBE67B88658BCE92C0B5ECA0 /* PlaceSearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B877B86BBA4E89EF5B18A431 /* PlaceSearchEngine.swift */; };
 		E6DC9249AE83DC4C56ACA4FC /* ProximityReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4603B4298D69642561226782 /* ProximityReminderService.swift */; };
 		E84BA66A4654B7C29F36AF3C /* RestaurantRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2941527F2D5A6CA8EC1EE509 /* RestaurantRowView.swift */; };
 		F67EE3409509429C74172E01 /* CloudMigrationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30632A2505427E13A8E8C04A /* CloudMigrationService.swift */; };
+		FCBCE2245C4FE26306F7DEF1 /* ReviewPromptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 686D33D6125670968D59A605 /* ReviewPromptManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -122,6 +124,7 @@
 		60D8D9F3E36A28F108068C87 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		64687B03EB4BBC99D9B0F55E /* Restaurant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Restaurant.swift; sourceTree = "<group>"; };
 		66B98FD1BCD09401FBF09A0A /* ReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderService.swift; sourceTree = "<group>"; };
+		686D33D6125670968D59A605 /* ReviewPromptManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptManager.swift; sourceTree = "<group>"; };
 		6CE67F74091C73418FC6614C /* PaladaresWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresWidget.swift; sourceTree = "<group>"; };
 		6DEF9CD907FB14D6F665DAD7 /* PrivacyInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyInfoSheet.swift; sourceTree = "<group>"; };
 		6E38DF75366A4FF068272F8E /* SharedInboxStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedInboxStore.swift; sourceTree = "<group>"; };
@@ -149,6 +152,7 @@
 		B877B86BBA4E89EF5B18A431 /* PlaceSearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchEngine.swift; sourceTree = "<group>"; };
 		D34288C128B43D60EF9D5592 /* PaladaresSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresSchema.swift; sourceTree = "<group>"; };
 		D476DB48DC0E9076A20FB0FF /* RestaurantFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantFormView.swift; sourceTree = "<group>"; };
+		D5542A94A95724F496304005 /* AnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsService.swift; sourceTree = "<group>"; };
 		DE91CE4A642D16FC940CC21C /* BentoStatsHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoStatsHeader.swift; sourceTree = "<group>"; };
 		DEA1736894CE492559228BE2 /* RestaurantMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantMapView.swift; sourceTree = "<group>"; };
 		E4090DF4E65E9A5AAF529133 /* RankingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingView.swift; sourceTree = "<group>"; };
@@ -252,6 +256,7 @@
 		9024413D184E3F95FC8B6877 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				D5542A94A95724F496304005 /* AnalyticsService.swift */,
 				8596EAE53DD39879105241BE /* AuthSessionStore.swift */,
 				30632A2505427E13A8E8C04A /* CloudMigrationService.swift */,
 				4164F9414F047F7F2BAAA3AC /* DiagnosticsMonitor.swift */,
@@ -267,6 +272,7 @@
 				0E2DF407BBF56C809846B1F7 /* RestaurantExporter.swift */,
 				A3FD0FBDB07D7D29731BCAFB /* RestaurantFilter.swift */,
 				9E2C12E2643A24BBA9A2E617 /* RestaurantStore.swift */,
+				686D33D6125670968D59A605 /* ReviewPromptManager.swift */,
 				757EA3900A47DA826E63009B /* ShareCardRenderer.swift */,
 				6E38DF75366A4FF068272F8E /* SharedInboxStore.swift */,
 				2A94B91D2F59FAF6A4613BB3 /* SpotlightIndexer.swift */,
@@ -469,6 +475,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0F83AB98C2F9E8D143E25010 /* AccountSheet.swift in Sources */,
+				CD2D6713F8E36AC7D8599BDA /* AnalyticsService.swift in Sources */,
 				12029E65A2309338A3C4ECF4 /* AuthSessionStore.swift in Sources */,
 				1F6F9727FE12874285AD604A /* BentoStatsHeader.swift in Sources */,
 				F67EE3409509429C74172E01 /* CloudMigrationService.swift in Sources */,
@@ -499,6 +506,7 @@
 				96AE3D877E2D0DB822FA24C4 /* RestaurantMapView.swift in Sources */,
 				E84BA66A4654B7C29F36AF3C /* RestaurantRowView.swift in Sources */,
 				D817F5E48D4F1066776093F4 /* RestaurantStore.swift in Sources */,
+				FCBCE2245C4FE26306F7DEF1 /* ReviewPromptManager.swift in Sources */,
 				B5F66B13DD6DCD31CE13C910 /* RoutesView.swift in Sources */,
 				1A2975766F54B209360F7AF7 /* ShareCardRenderer.swift in Sources */,
 				61D7089E46DD857C93D302CB /* SharedInboxStore.swift in Sources */,

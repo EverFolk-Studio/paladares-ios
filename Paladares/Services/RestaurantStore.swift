@@ -151,6 +151,7 @@ final class RestaurantStore {
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
         triggerRollingSnapshot()
+        AnalyticsService.shared.record(.addRestaurantSaved)
         return restaurant
     }
 
@@ -210,6 +211,7 @@ final class RestaurantStore {
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
         triggerRollingSnapshot()
+        AnalyticsService.shared.record(.visitLogged)
         return visit
     }
 
@@ -241,6 +243,7 @@ final class RestaurantStore {
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
         triggerRollingSnapshot()
+        AnalyticsService.shared.record(.visitLogged)
         return visit
     }
 

@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -5,6 +6,7 @@ import SwiftUI
 struct RestaurantListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
     @Environment(RestaurantCatalog.self) private var catalog
     @Environment(AuthSessionStore.self) private var authStore
 
@@ -154,6 +156,9 @@ struct RestaurantListView: View {
                 if newPhase == .active {
                     checkSharedInbox()
                 }
+            }
+            .onChange(of: restaurants.count) { oldCount, newCount in
+                evaluateReviewPrompt(oldCount: oldCount, newCount: newCount)
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: randomPick?.id)
             .sensoryFeedback(.selection, trigger: catalog.filter.selectedVerdict)
@@ -376,6 +381,18 @@ struct RestaurantListView: View {
         if let match = restaurants.first(where: { $0.id == id }) {
             randomPick = match
             spotlightRestaurantID = nil
+        }
+    }
+
+    private func evaluateReviewPrompt(oldCount: Int, newCount: Int) {
+        guard newCount > oldCount else { return }
+        let totalVisits = restaurants.reduce(0) { $0 + ($1.visits?.count ?? 0) }
+        if ReviewPromptManager.shared.shouldRequestReview(
+            restaurantCount: newCount,
+            visitCount: totalVisits
+        ) {
+            requestReview()
+            ReviewPromptManager.shared.markReviewPrompted()
         }
     }
 

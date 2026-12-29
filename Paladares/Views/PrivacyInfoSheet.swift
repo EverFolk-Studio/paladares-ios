@@ -20,6 +20,7 @@ struct PrivacyInfoSheet: View {
     @State private var showingProximityPermissionAlert = false
     @State private var importAlertMessage: String?
     @State private var tipJar = TipJarStore.shared
+    @State private var copiedSupportEmail = false
 
     private let privacyPolicyURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/PrivacyPolicy.md")!
     private let termsOfServiceURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/TermsOfService.md")!
@@ -213,17 +214,45 @@ struct PrivacyInfoSheet: View {
         }
     }
 
+    private var feedbackMailURL: URL? {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "24"
+        let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
+        let subject = "Paladares v\(version) (\(build)) · iOS \(osVersion)"
+        let body = "Cuéntanos tu sugerencia o el problema encontrado:\n\n---\nApp: Paladares v\(version) (\(build))\nSistema: \(osVersion)\n"
+        var components = URLComponents(string: "mailto:contact@everfolkstudio.es")
+        components?.queryItems = [
+            URLQueryItem(name: "subject", value: subject),
+            URLQueryItem(name: "body", value: body)
+        ]
+        return components?.url
+    }
+
     private var legalSection: some View {
-        Section("Información legal y versión") {
+        Section("Información legal y soporte") {
             LabeledContent("Aplicación", value: "Paladares")
             LabeledContent("Desarrollador", value: "EverFolk Studio")
             LabeledContent(
                 "Versión",
-                value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
+                value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
             )
-            if let contactMailURL = URL(string: "mailto:contact@everfolkstudio.es") {
+            if let feedbackMailURL {
+                Link(destination: feedbackMailURL) {
+                    Label("Enviar sugerencia o reportar error", systemImage: "bubble.left.and.exclamationmark.bubble.right")
+                }
+            }
+            Button {
+                UIPasteboard.general.string = "contact@everfolkstudio.es"
+                copiedSupportEmail = true
+            } label: {
+                Label(
+                    copiedSupportEmail ? "Correo copiado (contact@everfolkstudio.es)" : "Copiar correo de soporte",
+                    systemImage: copiedSupportEmail ? "checkmark.circle.fill" : "doc.on.doc"
+                )
+            }
+            if let contactMailURL = URL(string: "mailto:copyright@everfolkstudio.es") {
                 Link(destination: contactMailURL) {
-                    Label("Contacto (contact@everfolkstudio.es) · DMCA (copyright@everfolkstudio.es)", systemImage: "envelope")
+                    Label("Canal DMCA (copyright@everfolkstudio.es)", systemImage: "envelope")
                 }
             }
         }

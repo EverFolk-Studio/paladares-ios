@@ -858,4 +858,48 @@ struct FeatureEnhancementsTests {
         #expect(defaults.object(forKey: RankingService.participationKey) as? Bool == false)
         #expect(!RankingService.isParticipationEnabled)
     }
+
+    @Test("AnalyticsService routes events to sink and defaults to NoOp")
+    @MainActor
+    func analyticsServiceRecording() {
+        final class MemorySink: AnalyticsSink, @unchecked Sendable {
+            var events: [AnalyticsEvent] = []
+            func record(_ event: AnalyticsEvent) {
+                events.append(event)
+            }
+        }
+
+        let suiteName = "test.analytics.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let sink = MemorySink()
+        let service = AnalyticsService(defaults: defaults, sink: sink)
+        #expect(service.isLocalLoggingEnabled == false)
+
+        service.record(.addRestaurantSaved)
+        service.record(.visitLogged)
+        #expect(sink.events == [.addRestaurantSaved, .visitLogged])
+    }
+
+    @Test("ReviewPromptManager requires milestone and enforces 90-day cooldown")
+    @MainActor
+    func reviewPromptMilestoneAndCooldown() {
+        let suiteName = "test.review.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let manager = ReviewPromptManager(defaults: defaults)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+        #expect(manager.shouldRequestReview(restaurantCount: 2, visitCount: 1, now: now) == false)
+        #expect(manager.shouldRequestReview(restaurantCount: 3, visitCount: 0, now: now) == true)
+
+        manager.markReviewPrompted(at: now)
+        let thirtyDaysLater = now.addingTimeInterval(30 * 24 * 60 * 60)
+        #expect(manager.shouldRequestReview(restaurantCount: 5, visitCount: 4, now: thirtyDaysLater) == false)
+
+        let ninetyOneDaysLater = now.addingTimeInterval(91 * 24 * 60 * 60)
+        #expect(manager.shouldRequestReview(restaurantCount: 5, visitCount: 4, now: ninetyOneDaysLater) == true)
+    }
 }
