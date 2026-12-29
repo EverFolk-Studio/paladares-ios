@@ -163,6 +163,31 @@ enum RestaurantExporter {
 
     static let maxImportBytes = 25 * 1024 * 1024
 
+    /// Directory for automatic rolling snapshots (Application Support/PaladaresBackups).
+    static var rollingSnapshotsDirectory: URL {
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        let dir = appSupport.appendingPathComponent("PaladaresBackups", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    /// Date formatter for snapshot filenames (YYYY-MM-DD).
+    static let snapshotDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(secondsFromGMT: 0)
+        return f
+    }()
+
+    /// UserDefaults key for tracking the last snapshot date.
+    static let lastSnapshotDateKey = "RestaurantExporter.lastSnapshotDate"
+
+    /// Test-only override for the UserDefaults key to isolate test runs.
+    /// Set this at the start of a test and reset to nil after.
+    @MainActor
+    static var testLastSnapshotDateKeyOverride: String?
+
     @MainActor
     static func exportJSON(from restaurants: [Restaurant]) -> URL? {
         let payload = restaurants.map { exportedRestaurant(from: $0) }
@@ -177,6 +202,79 @@ enum RestaurantExporter {
             return url
         } catch {
             return nil
+        }
+    }
+
+    /// Saves a rolling daily snapshot of all restaurants to Application Support/PaladaresBackups.
+    /// Keeps at most the 3 most recent snapshot files; older ones are deleted.
+    /// Runs at most once per calendar day.
+    @MainActor
+    static func saveRollingSnapshot(from restaurants: [Restaurant], date: Date = Date()) {
+        let today = snapshotDateFormatter.string(from: date)
+        let key = testLastSnapshotDateKeyOverride ?? lastSnapshotDateKey
+        let lastSnapshot = UserDefaults.standard.string(forKey: key)
+        guard lastSnapshot != today else { return }
+
+        let payload = restaurants.map { exportedRestaurant(from: $0) }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+
+        guard let data = try? encoder.encode(payload) else { return }
+
+        let fileName = "paladares-auto-\(today).json"
+        let fileURL = rollingSnapshotsDirectory.appendingPathComponent(fileName)
+
+        do {
+            try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+            UserDefaults.standard.set(today, forKey: key)
+            pruneOldSnapshots(keep: 3)
+        } catch {
+            // Silently ignore write failures; snapshots are best-effort.
+        }
+    }
+
+    /// Checks if a snapshot is needed for today and saves one if so.
+    @MainActor
+    static func saveRollingSnapshotIfNeeded(from restaurants: [Restaurant], date: Date = Date()) {
+        saveRollingSnapshot(from: restaurants, date: date)
+    }
+
+    /// Deletes all rolling snapshot files in the backup directory.
+    @MainActor
+    static func deleteRollingSnapshots() {
+        let fileManager = FileManager.default
+        let dir = rollingSnapshotsDirectory
+        guard let items = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { return }
+        for item in items where item.lastPathComponent.hasPrefix("paladares-auto-") && item.pathExtension == "json" {
+            try? fileManager.removeItem(at: item)
+        }
+        // Also clear the last-snapshot date so a new one will be created on next change.
+        let key = testLastSnapshotDateKeyOverride ?? lastSnapshotDateKey
+        UserDefaults.standard.removeObject(forKey: key)
+    }
+
+    /// Keeps only the `keep` most recent snapshot files by date in filename.
+    private static func pruneOldSnapshots(keep: Int) {
+        let fileManager = FileManager.default
+        let dir = rollingSnapshotsDirectory
+        guard let items = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles]) else { return }
+        let snapshotFiles = items
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") && $0.pathExtension == "json" }
+            .compactMap { url -> (URL, Date)? in
+                // Extract date from filename: paladares-auto-YYYY-MM-DD.json
+                let name = url.lastPathComponent
+                let prefix = "paladares-auto-"
+                let suffix = ".json"
+                guard name.hasPrefix(prefix), name.hasSuffix(suffix), name.count > prefix.count + suffix.count else { return nil }
+                let dateStr = String(name.dropFirst(prefix.count).dropLast(suffix.count))
+                guard let date = snapshotDateFormatter.date(from: dateStr) else { return nil }
+                return (url, date)
+            }
+            .sorted { $0.1 > $1.1 } // newest first
+
+        for (url, _) in snapshotFiles.dropFirst(keep) {
+            try? fileManager.removeItem(at: url)
         }
     }
 
@@ -208,9 +306,12 @@ enum RestaurantExporter {
         try? FileManager.default.removeItem(at: backupFileURL)
     }
 
-    /// Removes the backup file and every exported route package from the temporary directory.
+    /// Removes the backup file, every exported route package from the temporary directory,
+    /// and all rolling snapshots from Application Support/PaladaresBackups.
+    @MainActor
     static func cleanupExportedFiles() {
         cleanupBackupFile()
+        deleteRollingSnapshots()
         let fileManager = FileManager.default
         let tempDirectory = fileManager.temporaryDirectory
         guard let items = try? fileManager.contentsOfDirectory(

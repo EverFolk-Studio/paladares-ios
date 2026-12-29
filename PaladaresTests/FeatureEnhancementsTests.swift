@@ -4,13 +4,145 @@ import SwiftData
 import Testing
 @testable import Paladares
 
-@Suite("Paladares Feature Enhancements Tests")
+@Suite("Paladares Feature Enhancements Tests", .serialized)
 struct FeatureEnhancementsTests {
     @MainActor
     private func makeInMemoryContainer() throws -> ModelContainer {
         let schema = Schema(versionedSchema: PaladaresSchemaV1.self)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, configurations: [config])
+    }
+
+    // MARK: - RestaurantExporter rolling snapshots
+
+    @MainActor
+    private func resetRollingSnapshotState(testKey: String) {
+        RestaurantExporter.testLastSnapshotDateKeyOverride = testKey
+        let testDir = RestaurantExporter.rollingSnapshotsDirectory
+        RestaurantExporter.deleteRollingSnapshots()
+        // Ensure directory is clean
+        let fileManager = FileManager.default
+        if let items = try? fileManager.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil) {
+            for item in items where item.lastPathComponent.hasPrefix("paladares-auto-") {
+                try? fileManager.removeItem(at: item)
+            }
+        }
+    }
+
+    @Test("RestaurantExporter rolling snapshot keeps max 3 files and cleans up with deleteRollingSnapshots")
+    @MainActor
+    func rollingSnapshotRotation() throws {
+        let testKey = "test.rollingSnapshotRotation"
+        resetRollingSnapshotState(testKey: testKey)
+        defer { RestaurantExporter.testLastSnapshotDateKeyOverride = nil }
+
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+        let store = RestaurantStore(modelContext: context)
+
+        // Create a few restaurants
+        let r1 = try store.saveRestaurant(RestaurantDraft(name: "Restaurante Uno", verdict: .liked))
+        let r2 = try store.saveRestaurant(RestaurantDraft(name: "Restaurante Dos", verdict: .repeatVisit))
+        let allRestaurants = [r1, r2]
+        resetRollingSnapshotState(testKey: testKey)
+
+        let testDir = RestaurantExporter.rollingSnapshotsDirectory
+
+        // Clean up any existing test snapshots first
+        #expect((try? FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil))?.filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }.count == 0)
+
+        // Day 1: Create first snapshot
+        let day1 = Date(timeIntervalSince1970: 1_700_000_000) // 2023-11-14
+        let day1Str = RestaurantExporter.snapshotDateFormatter.string(from: day1)
+        RestaurantExporter.saveRollingSnapshot(from: allRestaurants, date: day1)
+        var snapshots = try FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }
+        #expect(snapshots.count == 1)
+        #expect(snapshots[0].lastPathComponent == "paladares-auto-\(day1Str).json")
+
+        // Day 2: Create second snapshot
+        let day2 = Date(timeIntervalSince1970: 1_700_086_400) // 2023-11-15
+        let day2Str = RestaurantExporter.snapshotDateFormatter.string(from: day2)
+        RestaurantExporter.saveRollingSnapshot(from: allRestaurants, date: day2)
+        snapshots = try FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }
+        #expect(snapshots.count == 2)
+        let names2 = Set(snapshots.map(\.lastPathComponent))
+        #expect(names2 == Set(["paladares-auto-\(day1Str).json", "paladares-auto-\(day2Str).json"]))
+
+        // Day 3: Create third snapshot
+        let day3 = Date(timeIntervalSince1970: 1_700_172_800) // 2023-11-16
+        let day3Str = RestaurantExporter.snapshotDateFormatter.string(from: day3)
+        RestaurantExporter.saveRollingSnapshot(from: allRestaurants, date: day3)
+        snapshots = try FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }
+        #expect(snapshots.count == 3)
+
+        // Day 4: Create fourth snapshot -> should prune oldest (day1)
+        let day4 = Date(timeIntervalSince1970: 1_700_259_200) // 2023-11-17
+        let day4Str = RestaurantExporter.snapshotDateFormatter.string(from: day4)
+        RestaurantExporter.saveRollingSnapshot(from: allRestaurants, date: day4)
+        snapshots = try FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }
+        #expect(snapshots.count == 3, "Should keep only 3 most recent snapshots")
+        let names4 = Set(snapshots.map(\.lastPathComponent))
+        #expect(!names4.contains("paladares-auto-\(day1Str).json"), "Oldest snapshot should be pruned")
+        #expect(names4 == Set(["paladares-auto-\(day2Str).json", "paladares-auto-\(day3Str).json", "paladares-auto-\(day4Str).json"]))
+
+        // Day 5: Create fifth snapshot -> should prune day2
+        let day5 = Date(timeIntervalSince1970: 1_700_345_600) // 2023-11-18
+        let day5Str = RestaurantExporter.snapshotDateFormatter.string(from: day5)
+        RestaurantExporter.saveRollingSnapshot(from: allRestaurants, date: day5)
+        snapshots = try FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }
+        #expect(snapshots.count == 3)
+        let names5 = Set(snapshots.map(\.lastPathComponent))
+        #expect(!names5.contains("paladares-auto-\(day2Str).json"))
+        #expect(names5 == Set(["paladares-auto-\(day3Str).json", "paladares-auto-\(day4Str).json", "paladares-auto-\(day5Str).json"]))
+
+        // Test deleteRollingSnapshots removes all
+        RestaurantExporter.deleteRollingSnapshots()
+        snapshots = try FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }
+        #expect(snapshots.isEmpty, "deleteRollingSnapshots should remove all snapshot files")
+
+        // Verify UserDefaults key is cleared
+        #expect(UserDefaults.standard.string(forKey: testKey) == nil)
+    }
+
+    @Test("RestaurantExporter saveRollingSnapshotIfNeeded runs at most once per day")
+    @MainActor
+    func rollingSnapshotOncePerDay() throws {
+        let testKey = "test.rollingSnapshotOncePerDay"
+        resetRollingSnapshotState(testKey: testKey)
+        defer { RestaurantExporter.testLastSnapshotDateKeyOverride = nil }
+
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+        let store = RestaurantStore(modelContext: context)
+
+        let restaurant = try store.saveRestaurant(RestaurantDraft(name: "Test", verdict: .liked))
+        resetRollingSnapshotState(testKey: testKey)
+
+        let testDate = Date(timeIntervalSince1970: 1_700_000_000)
+
+        // Force first snapshot
+        RestaurantExporter.saveRollingSnapshotIfNeeded(from: [restaurant], date: testDate)
+
+        let testDir = RestaurantExporter.rollingSnapshotsDirectory
+        var snapshots = try FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }
+        let firstCount = snapshots.count
+        #expect(firstCount == 1)
+
+        // Call again with same date -> should NOT create another snapshot
+        RestaurantExporter.saveRollingSnapshotIfNeeded(from: [restaurant], date: testDate)
+        snapshots = try FileManager.default.contentsOfDirectory(at: testDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("paladares-auto-") }
+        #expect(snapshots.count == firstCount, "Should not create duplicate snapshot on same day")
+
+        // Clean up
+        RestaurantExporter.deleteRollingSnapshots()
     }
 
     // MARK: - VisitLog new fields

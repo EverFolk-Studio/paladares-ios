@@ -150,6 +150,7 @@ final class RestaurantStore {
         try commit("No se pudo guardar el restaurante.")
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
+        triggerRollingSnapshot()
         return restaurant
     }
 
@@ -158,6 +159,7 @@ final class RestaurantStore {
         try commit("No se pudo guardar el cambio de valoración.")
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
+        triggerRollingSnapshot()
     }
 
     func deleteRestaurant(_ restaurant: Restaurant) throws {
@@ -173,6 +175,7 @@ final class RestaurantStore {
         if let placeKey {
             Task { await RankingService.shared.removeVote(for: placeKey) }
         }
+        triggerRollingSnapshot()
     }
 
     @discardableResult
@@ -206,6 +209,7 @@ final class RestaurantStore {
         try commit("No se pudo guardar la visita.")
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
+        triggerRollingSnapshot()
         return visit
     }
 
@@ -236,6 +240,7 @@ final class RestaurantStore {
         try commit("No se pudo guardar la visita.")
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
+        triggerRollingSnapshot()
         return visit
     }
 
@@ -244,6 +249,7 @@ final class RestaurantStore {
         let raw = String(Restaurant.serializeRouteNames(routeNames).prefix(FieldLimit.routeNames))
         restaurant.routeNamesRaw = raw
         try commit("No se pudieron guardar las rutas.")
+        triggerRollingSnapshot()
     }
 
     private static func normalizedCost(_ value: Double?) -> Double? {
@@ -263,6 +269,12 @@ final class RestaurantStore {
         try commit("No se pudo eliminar la visita.")
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
+        triggerRollingSnapshot()
+    }
+
+    private func triggerRollingSnapshot() {
+        let allRestaurants = (try? modelContext.fetch(FetchDescriptor<Restaurant>())) ?? []
+        RestaurantExporter.saveRollingSnapshotIfNeeded(from: allRestaurants)
     }
 
     private func syncRankingVote(for restaurant: Restaurant) {
