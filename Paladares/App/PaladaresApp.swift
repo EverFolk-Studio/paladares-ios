@@ -8,6 +8,7 @@ private let appLogger = Logger(subsystem: "es.everfolkstudio.paladares", categor
 struct PaladaresApp: App {
     private let modelContainer: ModelContainer
     @State private var locationProvider = UserLocationProvider()
+    @State private var authStore = AuthSessionStore()
 
     init() {
         let schema = Schema(versionedSchema: PaladaresSchemaV1.self)
@@ -62,6 +63,7 @@ struct PaladaresApp: App {
         WindowGroup {
             ContentView()
                 .environment(locationProvider)
+                .environment(authStore)
         }
         .modelContainer(modelContainer)
     }

@@ -1,2 +1,8 @@
 // Copy this file to Local.xcconfig (gitignored) and set your Apple Developer Team ID.
 DEVELOPMENT_TEAM = YOUR_TEAM_ID
+
+// Optional OAuth configuration for Google and GitHub sign-in:
+// GOOGLE_IOS_CLIENT_ID = your-client-id.apps.googleusercontent.com
+// GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.your-client-id
+// GITHUB_CLIENT_ID = your-github-oauth-client-id
+// GITHUB_TOKEN_EXCHANGE_URL = https://your-worker.example.com/github/token

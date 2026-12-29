@@ -10,6 +10,8 @@
 		0349A56ACB2FAC6B72654E29 /* PaladaresSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34288C128B43D60EF9D5592 /* PaladaresSchema.swift */; };
 		05A9856813BC75330C2B8834 /* PaladaresIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24D09E8D4DD3B3401B8DE76 /* PaladaresIntents.swift */; };
 		0D47C5FA9760FC7D5CA551AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2B545283CE6D2FBA8B0E5DD4 /* Assets.xcassets */; };
+		0F83AB98C2F9E8D143E25010 /* AccountSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90DBCCD13325995BD777CB7 /* AccountSheet.swift */; };
+		12029E65A2309338A3C4ECF4 /* AuthSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8596EAE53DD39879105241BE /* AuthSessionStore.swift */; };
 		14E78F97E32EFA2ED3C1A4D8 /* SpotlightIndexer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A94B91D2F59FAF6A4613BB3 /* SpotlightIndexer.swift */; };
 		1F6F9727FE12874285AD604A /* BentoStatsHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE91CE4A642D16FC940CC21C /* BentoStatsHeader.swift */; };
 		27444F94202A7E45E1F07002 /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B7D995339932E84680F429 /* WidgetSnapshotStore.swift */; };
@@ -90,6 +92,7 @@
 		70C23AB784B975E827129B08 /* PaladaresTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresTests.swift; sourceTree = "<group>"; };
 		7271E7256E9F53E212417FEE /* ImageProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessor.swift; sourceTree = "<group>"; };
 		730C56468C797CB5235E0378 /* PaladaresWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PaladaresWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8596EAE53DD39879105241BE /* AuthSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionStore.swift; sourceTree = "<group>"; };
 		86956666F9C9EC93F24FAA41 /* RestaurantListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantListView.swift; sourceTree = "<group>"; };
 		8C68B1FACC546B81426CBD06 /* VisitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitLog.swift; sourceTree = "<group>"; };
 		938240BBAE70CC548C6CCD95 /* PaladaresApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladaresApp.swift; sourceTree = "<group>"; };
@@ -104,6 +107,7 @@
 		D476DB48DC0E9076A20FB0FF /* RestaurantFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantFormView.swift; sourceTree = "<group>"; };
 		DE91CE4A642D16FC940CC21C /* BentoStatsHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoStatsHeader.swift; sourceTree = "<group>"; };
 		DEA1736894CE492559228BE2 /* RestaurantMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantMapView.swift; sourceTree = "<group>"; };
+		E90DBCCD13325995BD777CB7 /* AccountSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -159,6 +163,7 @@
 		765757EDECBBC3B002E9C5CB /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				E90DBCCD13325995BD777CB7 /* AccountSheet.swift */,
 				60D8D9F3E36A28F108068C87 /* ContentView.swift */,
 				555CF126BE05423474362337 /* LiquidGlassTheme.swift */,
 				15E162F383891C0076B2EA0E /* PlaceSearchSheet.swift */,
@@ -183,6 +188,7 @@
 		9024413D184E3F95FC8B6877 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				8596EAE53DD39879105241BE /* AuthSessionStore.swift */,
 				30632A2505427E13A8E8C04A /* CloudMigrationService.swift */,
 				7271E7256E9F53E212417FEE /* ImageProcessor.swift */,
 				B24D09E8D4DD3B3401B8DE76 /* PaladaresIntents.swift */,
@@ -341,6 +347,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0F83AB98C2F9E8D143E25010 /* AccountSheet.swift in Sources */,
+				12029E65A2309338A3C4ECF4 /* AuthSessionStore.swift in Sources */,
 				1F6F9727FE12874285AD604A /* BentoStatsHeader.swift in Sources */,
 				F67EE3409509429C74172E01 /* CloudMigrationService.swift in Sources */,
 				4D0C5804306412B8DBA84A8B /* ContentView.swift in Sources */,

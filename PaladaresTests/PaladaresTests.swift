@@ -463,4 +463,31 @@ struct PaladaresTests {
         let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: encoded)
         #expect(decoded == snapshot)
     }
+
+    @Test("AuthPKCE generates URL-safe S256 challenges and AuthSessionStore signs out cleanly")
+    @MainActor
+    func authPKCEAndSessionLifecycle() {
+        let verifier = AuthPKCE.randomURLSafeString()
+        let challenge = AuthPKCE.codeChallenge(for: verifier)
+        #expect(!verifier.isEmpty)
+        #expect(!challenge.isEmpty)
+        #expect(!challenge.contains("="))
+        #expect(!challenge.contains("+"))
+        #expect(!challenge.contains("/"))
+
+        let emptyConfig = OAuthConfiguration(
+            googleClientID: nil,
+            googleReversedClientID: nil,
+            githubClientID: nil,
+            githubTokenExchangeURL: nil
+        )
+        #expect(!emptyConfig.isGoogleConfigured)
+        #expect(!emptyConfig.isGitHubConfigured)
+
+        let store = AuthSessionStore(configuration: emptyConfig)
+        store.signOut()
+        #expect(store.session == nil)
+        store.deleteAccount()
+        #expect(store.session == nil)
+    }
 }

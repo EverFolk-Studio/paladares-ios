@@ -52,5 +52,6 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environment(UserLocationProvider())
+        .environment(AuthSessionStore())
         .modelContainer(for: [Restaurant.self, VisitLog.self], inMemory: true)
 }

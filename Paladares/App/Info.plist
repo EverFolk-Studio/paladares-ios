@@ -26,9 +26,18 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>paladares</string>
+				<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>
 			</array>
 		</dict>
 	</array>
+	<key>GOOGLE_IOS_CLIENT_ID</key>
+	<string>$(GOOGLE_IOS_CLIENT_ID)</string>
+	<key>GOOGLE_REVERSED_CLIENT_ID</key>
+	<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>
+	<key>GITHUB_CLIENT_ID</key>
+	<string>$(GITHUB_CLIENT_ID)</string>
+	<key>GITHUB_TOKEN_EXCHANGE_URL</key>
+	<string>$(GITHUB_TOKEN_EXCHANGE_URL)</string>
 	<key>CFBundleVersion</key>
 	<string>16</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

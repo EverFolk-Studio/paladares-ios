@@ -5,6 +5,7 @@ import SwiftUI
 struct RestaurantListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(RestaurantCatalog.self) private var catalog
+    @Environment(AuthSessionStore.self) private var authStore
 
     @Binding var spotlightRestaurantID: UUID?
 
@@ -13,6 +14,7 @@ struct RestaurantListView: View {
 
     @State private var showingAddSheet = false
     @State private var showingPrivacySheet = false
+    @State private var showingAccountSheet = false
     @State private var randomPick: Restaurant?
     @State private var saveErrorMessage: String?
 
@@ -105,6 +107,13 @@ struct RestaurantListView: View {
                     }
 
                     Button {
+                        showingAccountSheet = true
+                    } label: {
+                        Image(systemName: authStore.session == nil ? "person.crop.circle" : "person.crop.circle.badge.checkmark")
+                    }
+                    .accessibilityLabel("Cuenta")
+
+                    Button {
                         showingAddSheet = true
                     } label: {
                         Image(systemName: "plus")
@@ -128,6 +137,9 @@ struct RestaurantListView: View {
             }
             .sheet(isPresented: $showingPrivacySheet) {
                 PrivacyInfoSheet()
+            }
+            .sheet(isPresented: $showingAccountSheet) {
+                AccountSheet()
             }
             .persistenceErrorAlert($saveErrorMessage)
         }
