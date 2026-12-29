@@ -405,4 +405,95 @@ struct FeatureEnhancementsTests {
             defaults: defaults
         ))
     }
+
+    // MARK: - Tip Jar (StoreKit 2)
+
+    @Test("TipJarStore exposes the three consumable product identifiers in order")
+    @MainActor
+    func tipJarProductIdentifiers() {
+        #expect(TipJarStore.productIDs == [
+            "es.everfolkstudio.paladares.tip.coffee",
+            "es.everfolkstudio.paladares.tip.tapas",
+            "es.everfolkstudio.paladares.tip.dinner",
+        ])
+        #expect(TipJarStore.tiers.map(\.id) == TipJarStore.productIDs)
+        #expect(TipJarStore.tiers.count == 3)
+
+        let store = TipJarStore(defaults: UserDefaults(suiteName: "tip-tests-\(UUID().uuidString)")!, startsListening: false)
+        #expect(store.products.isEmpty)
+        #expect(store.isLoading == false)
+        #expect(store.isPurchasing == false)
+        #expect(store.thankYouMessage == nil)
+        #expect(store.errorMessage == nil)
+    }
+
+    @Test("TipJarStore tiers are ordered by ascending price and carry expected metadata")
+    @MainActor
+    func tipJarTierMetadataAndOrdering() throws {
+        let tiers = TipJarStore.tiers
+        let prices = tiers.map { ($0.fallbackPrice as NSDecimalNumber).doubleValue }
+        #expect(prices == prices.sorted())
+        let expectedPrices = [1.99, 4.99, 9.99]
+        #expect(prices.count == expectedPrices.count)
+        #expect(zip(prices, expectedPrices).allSatisfy { abs($0 - $1) < 0.0001 })
+        #expect(tiers.map { $0.fallbackPriceText.replacingOccurrences(of: "\u{00A0}", with: " ") } == ["1,99 €", "4,99 €", "9,99 €"])
+
+        let coffee = try #require(TipJarStore.tier(for: TipJarStore.coffeeID))
+        #expect(coffee.title == "Café para Paladares")
+        #expect(coffee.icon == "cup.and.saucer.fill")
+
+        let tapas = try #require(TipJarStore.tier(for: TipJarStore.tapasID))
+        #expect(tapas.title == "Ración de tapas")
+        #expect(tapas.icon == "fork.knife")
+
+        let dinner = try #require(TipJarStore.tier(for: TipJarStore.dinnerID))
+        #expect(dinner.title == "Cena completa")
+        #expect(dinner.icon == "sparkles")
+
+        #expect(TipJarStore.tier(for: "es.everfolkstudio.paladares.unknown") == nil)
+
+        // Local StoreKit configuration mirrors the three consumables and ascending prices.
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let configURL = root.appendingPathComponent("Paladares/App/Paladares.storekit")
+        let data = try Data(contentsOf: configURL)
+        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let products = try #require(json["products"] as? [[String: Any]])
+        #expect(products.count == 3)
+        let configIDs = products.compactMap { $0["productID"] as? String }
+        #expect(Set(configIDs) == Set(TipJarStore.productIDs))
+        #expect(products.allSatisfy { ($0["type"] as? String) == "Consumable" })
+        let configPrices = products.compactMap { $0["displayPrice"] as? String }.compactMap { Double($0) }
+        #expect(configPrices == [1.99, 4.99, 9.99])
+        #expect(configPrices == configPrices.sorted())
+    }
+
+    @Test("TipJarStore contains no secrets or local paths")
+    func tipJarHasNoSecretsOrLocalPaths() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let sourceURL = root.appendingPathComponent("Paladares/Services/TipJarStore.swift")
+        let source = try String(contentsOf: sourceURL, encoding: .utf8)
+
+        let forbidden = [
+            "/Users/",
+            "/private/var/",
+            "sk_live_",
+            "sk_test_",
+            "BEGIN PRIVATE KEY",
+            "Bearer ",
+            "secret",
+            "password",
+        ]
+        for needle in forbidden {
+            #expect(!source.lowercased().contains(needle.lowercased()), "TipJarStore must not contain \(needle)")
+        }
+
+        let metadata = TipJarStore.tiers.map { "\($0.id) \($0.title) \($0.icon)" }.joined(separator: "\n")
+        for needle in forbidden {
+            #expect(!metadata.lowercased().contains(needle.lowercased()))
+        }
+    }
 }

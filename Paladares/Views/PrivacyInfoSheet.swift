@@ -16,6 +16,7 @@ struct PrivacyInfoSheet: View {
     @State private var proximityEnabled: Bool = ProximityReminderService.isEnabled
     @State private var showingImporter = false
     @State private var importAlertMessage: String?
+    @State private var tipJar = TipJarStore.shared
 
     private let privacyPolicyURL = URL(string: "https://github.com/EverFolk-Studio/paladares-ios/blob/main/PrivacyPolicy.md")!
 
@@ -116,6 +117,8 @@ struct PrivacyInfoSheet: View {
                     }
                 }
 
+                tipJarSection
+
                 Section("Información legal y versión") {
                     LabeledContent("Aplicación", value: "Paladares")
                     LabeledContent("Desarrollador", value: "EverFolk Studio")
@@ -140,6 +143,11 @@ struct PrivacyInfoSheet: View {
             .task(id: restaurants.count) {
                 exportURL = restaurants.isEmpty ? nil : RestaurantExporter.exportJSON(from: restaurants)
             }
+            .task {
+                if tipJar.products.isEmpty && !tipJar.isLoading {
+                    await tipJar.loadProducts()
+                }
+            }
             .onDisappear {
                 RestaurantExporter.cleanupBackupFile()
             }
@@ -158,6 +166,95 @@ struct PrivacyInfoSheet: View {
             } message: {
                 Text(importAlertMessage ?? "")
             }
+        }
+    }
+
+    @ViewBuilder
+    private var tipJarSection: some View {
+        Section {
+            Text("Paladares es gratis y sin anuncios. Si te resulta útil, puedes invitar al estudio a un café o unas tapas.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            if tipJar.isLoading && tipJar.products.isEmpty {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Cargando opciones de propina…")
+                        .foregroundStyle(.secondary)
+                }
+            } else if tipJar.products.isEmpty {
+                ForEach(TipJarStore.tiers) { tier in
+                    HStack(spacing: 12) {
+                        Image(systemName: tier.icon)
+                            .foregroundStyle(.orange)
+                            .frame(width: 24)
+                        Text(tier.title)
+                        Spacer()
+                        Text(tier.fallbackPriceText)
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+
+                Button {
+                    Task { await tipJar.loadProducts() }
+                } label: {
+                    Label("Reintentar cargar propinas", systemImage: "arrow.clockwise")
+                }
+                .disabled(tipJar.isLoading)
+            } else {
+                ForEach(tipJar.products, id: \.id) { product in
+                    let tier = TipJarStore.tier(for: product.id)
+                    Button {
+                        Task { await tipJar.purchase(product) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: tier?.icon ?? "heart.fill")
+                                .foregroundStyle(.orange)
+                                .frame(width: 24)
+                            Text(tier?.title ?? product.displayName)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(product.displayPrice)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.primary)
+                        }
+                    }
+                    .disabled(tipJar.isPurchasing)
+                }
+            }
+
+            if tipJar.isPurchasing {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Procesando propina…")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if let thankYouMessage = tipJar.thankYouMessage {
+                Label {
+                    Text(thankYouMessage)
+                } icon: {
+                    Image(systemName: "heart.fill")
+                        .foregroundStyle(.pink)
+                }
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+            }
+
+            if let errorMessage = tipJar.errorMessage {
+                Label {
+                    Text(errorMessage)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Apoya a Paladares")
         }
     }
 

@@ -27,6 +27,7 @@ targets:
         excludes:
           - "App/Info.plist"
           - "App/Paladares.entitlements"
+          - "App/Paladares.storekit"
     dependencies:
       - target: PaladaresWidget
       - target: PaladaresShareExtension
@@ -40,6 +41,8 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Paladares/App/Paladares.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "22"
 
   PaladaresTests:
     type: bundle.unit-test
@@ -75,7 +78,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: PaladaresWidget/PaladaresWidget.entitlements
         MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "21"
+        CURRENT_PROJECT_VERSION: "22"
         SKIP_INSTALL: YES
 
   PaladaresShareExtension:
@@ -97,7 +100,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: PaladaresShareExtension/PaladaresShareExtension.entitlements
         MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "21"
+        CURRENT_PROJECT_VERSION: "22"
         SKIP_INSTALL: YES
 
 schemes:
@@ -108,6 +111,9 @@ schemes:
         PaladaresWidget: all
         PaladaresShareExtension: all
         PaladaresTests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Paladares/App/Paladares.storekit
     test:
       targets:
         - PaladaresTests

@@ -1,0 +1,125 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "es_ES",
+        "policyText" : "",
+        "policyURL" : "https://github.com/EverFolk-Studio/paladares-ios/blob/main/PrivacyPolicy.md"
+      }
+    ]
+  },
+  "identifier" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "paladares.tip.coffee",
+      "localizations" : [
+        {
+          "description" : "Un café para mantener Paladares gratis y sin anuncios.",
+          "displayName" : "Café para Paladares",
+          "locale" : "es_ES"
+        }
+      ],
+      "productID" : "es.everfolkstudio.paladares.tip.coffee",
+      "referenceName" : "Café para Paladares",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "paladares.tip.tapas",
+      "localizations" : [
+        {
+          "description" : "Una ración de tapas para apoyar el desarrollo de Paladares.",
+          "displayName" : "Ración de tapas",
+          "locale" : "es_ES"
+        }
+      ],
+      "productID" : "es.everfolkstudio.paladares.tip.tapas",
+      "referenceName" : "Ración de tapas",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "paladares.tip.dinner",
+      "localizations" : [
+        {
+          "description" : "Una cena completa para agradecer el esfuerzo del estudio.",
+          "displayName" : "Cena completa",
+          "locale" : "es_ES"
+        }
+      ],
+      "productID" : "es.everfolkstudio.paladares.tip.dinner",
+      "referenceName" : "Cena completa",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "1234567890",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "es_ES",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "ESP",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
