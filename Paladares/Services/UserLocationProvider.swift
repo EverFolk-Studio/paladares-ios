@@ -27,6 +27,18 @@ final class UserLocationProvider: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// Returns the distance in meters from the current user location to a coordinate, when available.
+    func distanceMeters(to coordinate: CLLocationCoordinate2D) -> Double? {
+        guard let currentCoordinate else { return nil }
+        return FoodRouletteFilter.distanceMeters(from: currentCoordinate, to: coordinate)
+    }
+
+    /// Returns a formatted distance such as `420 m` or `1,8 km`, when both locations are known.
+    func formattedDistance(to coordinate: CLLocationCoordinate2D) -> String? {
+        guard let meters = distanceMeters(to: coordinate) else { return nil }
+        return DistanceFormatter.string(meters: meters)
+    }
+
     // MARK: - CLLocationManagerDelegate
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

@@ -65,6 +65,7 @@ enum CloudMigrationService {
                 verdict: source.verdict,
                 priceRange: source.priceRange,
                 favoriteDishes: source.favoriteDishes,
+                routeNames: source.routeNames,
                 notes: source.notes,
                 phoneNumber: source.phoneNumber,
                 websiteURL: source.websiteURL,
@@ -80,6 +81,9 @@ enum CloudMigrationService {
                     date: visit.date,
                     verdict: visit.verdict,
                     dishesOrdered: visit.dishesOrdered,
+                    favoriteDishes: visit.favoriteDishes,
+                    avoidDishes: visit.avoidDishes,
+                    costPerPerson: visit.costPerPerson,
                     notes: visit.notes,
                     restaurant: copy
                 )

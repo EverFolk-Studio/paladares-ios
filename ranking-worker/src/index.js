@@ -23,17 +23,17 @@ export default {
 
       const [repeatRes, wantRes, dislikedRes] = await env.DB.batch([
         env.DB.prepare(
-          `SELECT place_key AS id, name, neighborhood, cuisine, repeat_count AS count
+          `SELECT place_key AS id, name, neighborhood, cuisine, latitude, longitude, repeat_count AS count
            FROM places WHERE repeat_count > 0
            ORDER BY repeat_count DESC, updated_at DESC LIMIT ?`
         ).bind(limit),
         env.DB.prepare(
-          `SELECT place_key AS id, name, neighborhood, cuisine, want_to_try_count AS count
+          `SELECT place_key AS id, name, neighborhood, cuisine, latitude, longitude, want_to_try_count AS count
            FROM places WHERE want_to_try_count > 0
            ORDER BY want_to_try_count DESC, updated_at DESC LIMIT ?`
         ).bind(limit),
         env.DB.prepare(
-          `SELECT place_key AS id, name, neighborhood, cuisine, disliked_count AS count
+          `SELECT place_key AS id, name, neighborhood, cuisine, latitude, longitude, disliked_count AS count
            FROM places WHERE disliked_count > 0
            ORDER BY disliked_count DESC, updated_at DESC LIMIT ?`
         ).bind(limit),

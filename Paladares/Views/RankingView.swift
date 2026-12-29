@@ -3,6 +3,7 @@ import SwiftUI
 /// Global anonymous community rankings for Repetiría, Por probar, and No me gustó.
 struct RankingView: View {
     @Environment(RankingService.self) private var rankingService
+    @Environment(UserLocationProvider.self) private var locationProvider
     @State private var selectedCategory: RankingCategory = .repeatVisit
 
     private var entries: [RankingEntry] {
@@ -67,6 +68,7 @@ struct RankingView: View {
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("Clasificación")
             .task {
+                locationProvider.requestPermissionIfNeeded()
                 await rankingService.fetchRankings()
             }
         }
@@ -77,6 +79,12 @@ private struct RankingRow: View {
     let rank: Int
     let entry: RankingEntry
     let category: RankingCategory
+    @Environment(UserLocationProvider.self) private var locationProvider
+
+    private var distanceText: String? {
+        guard let coordinate = entry.coordinate else { return nil }
+        return locationProvider.formattedDistance(to: coordinate)
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -90,7 +98,7 @@ private struct RankingRow: View {
                     .font(.headline)
                     .lineLimit(1)
 
-                let subtitle = [entry.cuisine, entry.neighborhood]
+                let subtitle = [entry.cuisine, entry.neighborhood, distanceText ?? ""]
                     .filter { !$0.isEmpty }
                     .joined(separator: " · ")
                 if !subtitle.isEmpty {

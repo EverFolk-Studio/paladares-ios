@@ -6,12 +6,14 @@ import UniformTypeIdentifiers
 struct PrivacyInfoSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(UserLocationProvider.self) private var locationProvider
     @Query(sort: \Restaurant.name) private var restaurants: [Restaurant]
 
     @State private var exportURL: URL?
     @State private var spotlightEnabled: Bool = SpotlightIndexer.isEnabled
     @State private var rankingEnabled: Bool = RankingService.isParticipationEnabled
     @State private var reminderEnabled: Bool = ReminderService.isEnabled
+    @State private var proximityEnabled: Bool = ProximityReminderService.isEnabled
     @State private var showingImporter = false
     @State private var importAlertMessage: String?
 
@@ -20,7 +22,8 @@ struct PrivacyInfoSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Privacidad y datos") {
+                Section {
+
                     Label {
                         Text("Tus restaurantes, notas y fotos se guardan de forma privada en tu dispositivo mediante SwiftData.")
                     } icon: {
@@ -36,7 +39,7 @@ struct PrivacyInfoSheet: View {
                     }
 
                     Label {
-                        Text("La ubicación se usa solo mientras utilizas la app para buscar restaurantes en Apple Maps.")
+                        Text("La ubicación se usa para mostrar restaurantes cercanos en el mapa y, si lo activas, para avisarte al pasar cerca de un «Por probar». Es opcional y 100% local: nunca sale de tu dispositivo.")
                     } icon: {
                         Image(systemName: "location.fill")
                             .foregroundStyle(.orange)
@@ -71,6 +74,29 @@ struct PrivacyInfoSheet: View {
                             }
                         }
                     }
+
+                    Toggle(isOn: $proximityEnabled) {
+                        Label("Avisarme al pasar cerca de un «Por probar»", systemImage: "mappin.and.ellipse")
+                    }
+                    .onChange(of: proximityEnabled) { _, newValue in
+                        Task {
+                            if newValue {
+                                locationProvider.requestPermissionIfNeeded()
+                            }
+                            let finalState = await ProximityReminderService.shared.setEnabled(
+                                newValue,
+                                restaurants: restaurants,
+                                around: locationProvider.currentCoordinate
+                            )
+                            if finalState != newValue {
+                                proximityEnabled = finalState
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Privacidad y datos")
+                } footer: {
+                    Text("El aviso al pasar cerca de un «Por probar» es opcional y 100% local: usa geovallas de ~350 m en tu iPhone (máximo 20 restaurantes cercanos) y como mucho un aviso cada 24 h por restaurante. Puedes desactivarlo cuando quieras.")
                 }
 
                 Section("Copia de seguridad") {

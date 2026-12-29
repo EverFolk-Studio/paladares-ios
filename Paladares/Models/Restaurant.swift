@@ -111,6 +111,7 @@ final class Restaurant {
     var verdictRaw: String = Verdict.liked.rawValue
     var priceRangeRaw: String = PriceRange.moderate.rawValue
     var favoriteDishes: String = ""
+    var routeNamesRaw: String = ""
     var notes: String = ""
     var phoneNumber: String = ""
     var websiteURL: String = ""
@@ -134,8 +135,47 @@ final class Restaurant {
     }
 
     var coordinate: CLLocationCoordinate2D? {
-        guard let latitude, let longitude else { return nil }
+        guard let latitude, let longitude,
+              latitude.isFinite, longitude.isFinite,
+              (-90...90).contains(latitude), (-180...180).contains(longitude) else { return nil }
         return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+
+    /// Gastronomic route names this restaurant belongs to, e.g. "Tapas Centro".
+    var routeNames: [String] {
+        get { Self.parseRouteNames(routeNamesRaw) }
+        set { routeNamesRaw = Self.serializeRouteNames(newValue) }
+    }
+
+    /// Parses comma/semicolon/pipe/newline-separated route names safely, trimming and de-duplicating case-insensitively.
+    static func parseRouteNames(_ raw: String) -> [String] {
+        let separators = CharacterSet(charactersIn: ",;|\n")
+        var seen = Set<String>()
+        var result: [String] = []
+        for token in raw.components(separatedBy: separators) {
+            let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
+            let limited = String(trimmed.prefix(60))
+            let key = limited.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            guard !seen.contains(key) else { continue }
+            seen.insert(key)
+            result.append(limited)
+        }
+        return result
+    }
+
+    static func serializeRouteNames(_ names: [String]) -> String {
+        var seen = Set<String>()
+        var result: [String] = []
+        for name in names {
+            let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+            guard !trimmed.isEmpty else { continue }
+            let key = trimmed.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            guard !seen.contains(key) else { continue }
+            seen.insert(key)
+            result.append(trimmed)
+        }
+        return result.joined(separator: ", ")
     }
 
     /// Returns a validated HTTPS URL (upgrading HTTP to HTTPS) and rejects unsafe schemes, empty hosts, or embedded credentials.
@@ -180,6 +220,7 @@ final class Restaurant {
         verdict: Verdict = .liked,
         priceRange: PriceRange = .moderate,
         favoriteDishes: String = "",
+        routeNames: [String] = [],
         notes: String = "",
         phoneNumber: String = "",
         websiteURL: String = "",
@@ -196,6 +237,7 @@ final class Restaurant {
         self.verdictRaw = verdict.rawValue
         self.priceRangeRaw = priceRange.rawValue
         self.favoriteDishes = favoriteDishes
+        self.routeNamesRaw = Self.serializeRouteNames(routeNames)
         self.notes = notes
         self.phoneNumber = phoneNumber
         self.websiteURL = websiteURL

@@ -1,3 +1,4 @@
+import CoreLocation
 import CryptoKit
 import Foundation
 import Observation
@@ -36,6 +37,36 @@ struct RankingEntry: Codable, Identifiable, Sendable, Equatable {
     let neighborhood: String
     let cuisine: String
     let count: Int
+    let latitude: Double?
+    let longitude: Double?
+
+    init(
+        id: String,
+        name: String,
+        neighborhood: String,
+        cuisine: String,
+        count: Int,
+        latitude: Double? = nil,
+        longitude: Double? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.neighborhood = neighborhood
+        self.cuisine = cuisine
+        self.count = count
+        self.latitude = latitude
+        self.longitude = longitude
+    }
+
+    /// Valid map coordinate, when both values exist, are finite and are not the null island (0, 0).
+    var coordinate: CLLocationCoordinate2D? {
+        guard let latitude, let longitude,
+              latitude.isFinite, longitude.isFinite,
+              !(latitude == 0 && longitude == 0) else {
+            return nil
+        }
+        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
 }
 
 struct GlobalRankings: Codable, Sendable, Equatable {

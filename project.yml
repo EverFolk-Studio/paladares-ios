@@ -75,7 +75,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: PaladaresWidget/PaladaresWidget.entitlements
         MARKETING_VERSION: "0.9.0"
-        CURRENT_PROJECT_VERSION: "19"
+        CURRENT_PROJECT_VERSION: "20"
         SKIP_INSTALL: YES
 
   PaladaresShareExtension:
@@ -97,7 +97,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: PaladaresShareExtension/PaladaresShareExtension.entitlements
         MARKETING_VERSION: "0.9.0"
-        CURRENT_PROJECT_VERSION: "19"
+        CURRENT_PROJECT_VERSION: "20"
         SKIP_INSTALL: YES
 
 schemes:

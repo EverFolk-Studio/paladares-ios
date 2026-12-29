@@ -5,6 +5,12 @@ struct RestaurantRowView: View {
     let restaurant: Restaurant
     @State private var thumbnailImage: Image?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(UserLocationProvider.self) private var locationProvider
+
+    private var distanceText: String? {
+        guard let coordinate = restaurant.coordinate else { return nil }
+        return locationProvider.formattedDistance(to: coordinate)
+    }
 
     private var isAccessibilitySize: Bool {
         dynamicTypeSize.isAccessibilitySize
@@ -68,6 +74,13 @@ struct RestaurantRowView: View {
                             .foregroundStyle(Color.white.opacity(0.82))
                             .lineLimit(1)
                     }
+                }
+
+                if let distanceText {
+                    Label(distanceText, systemImage: "location.fill")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.white.opacity(0.86))
+                        .lineLimit(1)
                 }
             }
         }

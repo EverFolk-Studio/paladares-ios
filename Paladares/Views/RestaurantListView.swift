@@ -17,6 +17,8 @@ struct RestaurantListView: View {
     @State private var showingPrivacySheet = false
     @State private var showingAccountSheet = false
     @State private var showingStatsSheet = false
+    @State private var showingRouletteSheet = false
+    @State private var showingRoutesSheet = false
     @State private var pendingSharedPlace: PendingSharedPlace?
     @State private var randomPick: Restaurant?
     @State private var saveErrorMessage: String?
@@ -100,16 +102,21 @@ struct RestaurantListView: View {
                     filterAndSortMenu
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    if !filteredRestaurants.isEmpty {
+                    if !restaurants.isEmpty {
                         Button {
-                            pickRandomRestaurant()
+                            showingRouletteSheet = true
                         } label: {
                             Image(systemName: "dice.fill")
                         }
-                        .accessibilityLabel("¿Dónde vamos hoy?")
-                    }
+                        .accessibilityLabel("¿Dónde comemos hoy?")
 
-                    if !restaurants.isEmpty {
+                        Button {
+                            showingRoutesSheet = true
+                        } label: {
+                            Image(systemName: "flag.checkered")
+                        }
+                        .accessibilityLabel("Rutas gastronómicas")
+
                         Button {
                             showingStatsSheet = true
                         } label: {
@@ -161,6 +168,12 @@ struct RestaurantListView: View {
             }
             .sheet(isPresented: $showingStatsSheet) {
                 StatsView()
+            }
+            .sheet(isPresented: $showingRouletteSheet) {
+                FoodRouletteSheet(restaurants: restaurants)
+            }
+            .sheet(isPresented: $showingRoutesSheet) {
+                RoutesView()
             }
             .sheet(item: Binding(
                 get: { pendingSharedPlace.map { SharedPlaceBox(place: $0) } },
@@ -286,6 +299,12 @@ struct RestaurantListView: View {
 
             Divider()
             Button {
+                showingRoutesSheet = true
+            } label: {
+                Label("Rutas gastronómicas", systemImage: "flag.checkered")
+            }
+
+            Button {
                 showingPrivacySheet = true
             } label: {
                 Label("Privacidad e información", systemImage: "hand.raised")
@@ -360,10 +379,6 @@ struct RestaurantListView: View {
         }
     }
 
-    private func pickRandomRestaurant() {
-        let pool = filteredRestaurants.filter { $0.verdict == .repeatVisit }
-        randomPick = (pool.isEmpty ? filteredRestaurants : pool).randomElement()
-    }
 }
 
 private struct SharedPlaceBox: Identifiable {

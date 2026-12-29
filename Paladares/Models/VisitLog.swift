@@ -8,6 +8,9 @@ final class VisitLog {
     var date: Date = Date.now
     var verdictRaw: String = Verdict.liked.rawValue
     var dishesOrdered: String = ""
+    var favoriteDishes: String = ""
+    var avoidDishes: String = ""
+    var costPerPerson: Double? = nil
     var notes: String = ""
 
     var restaurant: Restaurant?
@@ -21,6 +24,9 @@ final class VisitLog {
         date: Date = .now,
         verdict: Verdict = .liked,
         dishesOrdered: String = "",
+        favoriteDishes: String = "",
+        avoidDishes: String = "",
+        costPerPerson: Double? = nil,
         notes: String = "",
         restaurant: Restaurant? = nil
     ) {
@@ -28,6 +34,9 @@ final class VisitLog {
         self.date = date
         self.verdictRaw = verdict.rawValue
         self.dishesOrdered = dishesOrdered
+        self.favoriteDishes = favoriteDishes
+        self.avoidDishes = avoidDishes
+        self.costPerPerson = costPerPerson
         self.notes = notes
         self.restaurant = restaurant
     }

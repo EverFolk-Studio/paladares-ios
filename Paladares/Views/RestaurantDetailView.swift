@@ -1,23 +1,46 @@
 import MapKit
 import SwiftData
 import SwiftUI
+import UIKit
+
+private enum VisitSheetMode: Identifiable {
+    case create
+    case edit(VisitLog)
+
+    var id: String {
+        switch self {
+        case .create: "create"
+        case let .edit(visit): visit.id.uuidString
+        }
+    }
+}
 
 /// Full detail view for a saved restaurant, including map preview, notes, and visit log.
 struct RestaurantDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(UserLocationProvider.self) private var locationProvider
 
     let restaurant: Restaurant
 
     @State private var showingEditSheet = false
-    @State private var showingAddVisitSheet = false
+    @State private var visitSheetMode: VisitSheetMode?
     @State private var showingDeleteConfirmation = false
     @State private var heroImage: Image?
     @State private var saveErrorMessage: String?
 
     private var sortedVisits: [VisitLog] {
         (restaurant.visits ?? []).sorted { $0.date > $1.date }
+    }
+
+    private var latestFavoriteDishNote: String? {
+        sortedVisits.first { !$0.favoriteDishes.isEmpty }?.favoriteDishes
+    }
+
+    private var latestAvoidDishNote: String? {
+        sortedVisits.first { !$0.avoidDishes.isEmpty }?.avoidDishes
     }
 
     var body: some View {
@@ -28,6 +51,10 @@ struct RestaurantDetailView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     headerMetadata
                     quickActions
+
+                    if latestFavoriteDishNote != nil || latestAvoidDishNote != nil {
+                        dishHighlightsCard
+                    }
 
                     if !restaurant.favoriteDishes.isEmpty {
                         infoCard(
@@ -64,7 +91,7 @@ struct RestaurantDetailView: View {
                     }
 
                     Button {
-                        showingAddVisitSheet = true
+                        visitSheetMode = .create
                     } label: {
                         Label("Registrar visita", systemImage: "calendar.badge.plus")
                     }
@@ -88,8 +115,13 @@ struct RestaurantDetailView: View {
         .sheet(isPresented: $showingEditSheet) {
             RestaurantFormView(restaurant: restaurant)
         }
-        .sheet(isPresented: $showingAddVisitSheet) {
-            AddVisitSheet(restaurant: restaurant)
+        .sheet(item: $visitSheetMode) { mode in
+            switch mode {
+            case .create:
+                VisitFormSheet(restaurant: restaurant, visit: nil)
+            case let .edit(visit):
+                VisitFormSheet(restaurant: restaurant, visit: visit)
+            }
         }
         .confirmationDialog(
             "¿Eliminar \(restaurant.name)?",
@@ -173,6 +205,13 @@ struct RestaurantDetailView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if let coordinate = restaurant.coordinate,
+               let distance = locationProvider.formattedDistance(to: coordinate) {
+                Label("A \(distance) de ti", systemImage: "location.north.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+
             Text("Última visita: \(restaurant.lastVisitedAt.formatted(date: .abbreviated, time: .omitted))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -187,12 +226,14 @@ struct RestaurantDetailView: View {
 
         return LazyVGrid(columns: columns, spacing: 10) {
             if let coordinate = restaurant.coordinate {
-                Button {
-                    PlaceSearchEngine.openInAppleMaps(
-                        name: restaurant.name,
-                        latitude: coordinate.latitude,
-                        longitude: coordinate.longitude
-                    )
+                Menu {
+                    ForEach(DirectionsApp.allCases) { app in
+                        Button {
+                            openDirections(app, coordinate: coordinate)
+                        } label: {
+                            Label(app.title, systemImage: app.systemImage)
+                        }
+                    }
                 } label: {
                     Label("Cómo llegar", systemImage: "map.fill")
                         .lineLimit(1)
@@ -200,10 +241,11 @@ struct RestaurantDetailView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .accessibilityLabel("Cómo llegar")
             }
 
             Button {
-                showingAddVisitSheet = true
+                visitSheetMode = .create
             } label: {
                 Label("Nueva visita", systemImage: "plus.circle")
                     .lineLimit(1)
@@ -253,6 +295,60 @@ struct RestaurantDetailView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
+            }
+        }
+    }
+
+    private var dishHighlightsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Resumen de platos", systemImage: "sparkles")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            if let latestFavoriteDishNote {
+                dishBadge(text: latestFavoriteDishNote, systemImage: "star.fill", tint: .orange)
+            }
+
+            if let latestAvoidDishNote {
+                dishBadge(text: latestAvoidDishNote, systemImage: "hand.thumbsdown.fill", tint: .red)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func dishBadge(text: String, systemImage: String, tint: Color) -> some View {
+        Label(text, systemImage: systemImage)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(tint)
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(tint.opacity(0.12), in: Capsule())
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func openDirections(_ app: DirectionsApp, coordinate: CLLocationCoordinate2D) {
+        let latitude = coordinate.latitude
+        let longitude = coordinate.longitude
+
+        switch app {
+        case .appleMaps:
+            PlaceSearchEngine.openInAppleMaps(name: restaurant.name, latitude: latitude, longitude: longitude)
+        case .googleMaps:
+            if let appURL = DirectionsService.googleMapsAppURL(latitude: latitude, longitude: longitude),
+               UIApplication.shared.canOpenURL(appURL) {
+                openURL(appURL)
+            } else if let webURL = DirectionsService.googleMapsWebURL(latitude: latitude, longitude: longitude) {
+                openURL(webURL)
+            }
+        case .waze:
+            if let appURL = DirectionsService.wazeAppURL(latitude: latitude, longitude: longitude),
+               UIApplication.shared.canOpenURL(appURL) {
+                openURL(appURL)
+            } else if let webURL = DirectionsService.wazeWebURL(latitude: latitude, longitude: longitude) {
+                openURL(webURL)
             }
         }
     }
@@ -334,13 +430,25 @@ struct RestaurantDetailView: View {
                             Spacer()
                             VerdictBadge(verdict: visit.verdict)
 
+                            Button {
+                                visitSheetMode = .edit(visit)
+                            } label: {
+                                Image(systemName: "pencil")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .frame(minWidth: 36, minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Editar visita")
+
                             Button(role: .destructive) {
                                 deleteVisit(visit)
                             } label: {
                                 Image(systemName: "trash")
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
-                                    .frame(minWidth: 44, minHeight: 44)
+                                    .frame(minWidth: 36, minHeight: 44)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -351,6 +459,23 @@ struct RestaurantDetailView: View {
                             Text("Platos: \(visit.dishesOrdered)")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                        }
+
+                        if !visit.favoriteDishes.isEmpty {
+                            dishBadge(text: "Estrella: \(visit.favoriteDishes)", systemImage: "star.fill", tint: .orange)
+                        }
+
+                        if !visit.avoidDishes.isEmpty {
+                            dishBadge(text: "Evitar: \(visit.avoidDishes)", systemImage: "hand.thumbsdown.fill", tint: .red)
+                        }
+
+                        if let cost = visit.costPerPerson {
+                            Label("\(CostFormatter.perPerson(cost)) por persona", systemImage: "eurosign.circle.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(.fill.tertiary, in: Capsule())
                         }
 
                         if !visit.notes.isEmpty {
@@ -375,43 +500,86 @@ struct RestaurantDetailView: View {
     }
 }
 
-/// Sheet to log an additional visit for an existing restaurant.
-private struct AddVisitSheet: View {
+/// Sheet to log a new visit or edit an existing one for a restaurant.
+private struct VisitFormSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
     let restaurant: Restaurant
+    let visit: VisitLog?
 
-    @State private var date: Date = .now
-    @State private var verdict: Verdict = .repeatVisit
-    @State private var dishesOrdered: String = ""
-    @State private var notes: String = ""
+    @State private var date: Date
+    @State private var verdict: Verdict
+    @State private var dishesOrdered: String
+    @State private var favoriteDishes: String
+    @State private var avoidDishes: String
+    @State private var costText: String
+    @State private var notes: String
     @State private var saveErrorMessage: String?
 
-    init(restaurant: Restaurant) {
+    private var isEditing: Bool { visit != nil }
+
+    init(restaurant: Restaurant, visit: VisitLog?) {
         self.restaurant = restaurant
-        _verdict = State(initialValue: restaurant.verdict)
+        self.visit = visit
+
+        if let visit {
+            _date = State(initialValue: visit.date)
+            _verdict = State(initialValue: visit.verdict)
+            _dishesOrdered = State(initialValue: visit.dishesOrdered)
+            _favoriteDishes = State(initialValue: visit.favoriteDishes)
+            _avoidDishes = State(initialValue: visit.avoidDishes)
+            _costText = State(initialValue: Self.costInputString(visit.costPerPerson))
+            _notes = State(initialValue: visit.notes)
+        } else {
+            _date = State(initialValue: .now)
+            _verdict = State(initialValue: restaurant.verdict)
+            _dishesOrdered = State(initialValue: "")
+            _favoriteDishes = State(initialValue: "")
+            _avoidDishes = State(initialValue: "")
+            _costText = State(initialValue: "")
+            _notes = State(initialValue: "")
+        }
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker("Fecha", selection: $date, displayedComponents: .date)
+                Section("Visita") {
+                    DatePicker("Fecha", selection: $date, displayedComponents: .date)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Valoración")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    VerdictPickerGrid(selection: $verdict)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Valoración")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        VerdictPickerGrid(selection: $verdict)
+                    }
                 }
 
-                TextField("Platos pedidos", text: $dishesOrdered, axis: .vertical)
-                    .lineLimit(2...4)
+                Section {
+                    TextField("Platos pedidos", text: $dishesOrdered, axis: .vertical)
+                        .lineLimit(2...4)
 
-                TextField("Comentarios de esta visita", text: $notes, axis: .vertical)
-                    .lineLimit(2...5)
+                    TextField("Platos estrella (pedir siempre)", text: $favoriteDishes, axis: .vertical)
+                        .lineLimit(1...3)
+
+                    TextField("Mejor evitar", text: $avoidDishes, axis: .vertical)
+                        .lineLimit(1...3)
+
+                    TextField("Gasto aprox. por persona (€)", text: $costText)
+                        .keyboardType(.decimalPad)
+                } header: {
+                    Text("Platos y gasto")
+                } footer: {
+                    Text("Estos datos aparecen como insignias en el historial de visitas y en el resumen de la ficha.")
+                }
+
+                Section("Notas") {
+                    TextField("Comentarios de esta visita", text: $notes, axis: .vertical)
+                        .lineLimit(2...5)
+                }
             }
-            .navigationTitle("Nueva visita")
+            .navigationTitle(isEditing ? "Editar visita" : "Nueva visita")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -419,24 +587,67 @@ private struct AddVisitSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Guardar") {
-                        let store = RestaurantStore(modelContext: modelContext)
-                        do {
-                            try store.logVisit(
-                                for: restaurant,
-                                date: date,
-                                verdict: verdict,
-                                dishesOrdered: dishesOrdered,
-                                notes: notes
-                            )
-                            dismiss()
-                        } catch {
-                            saveErrorMessage = error.localizedDescription
-                        }
+                        save()
                     }
                     .fontWeight(.semibold)
                 }
             }
             .persistenceErrorAlert($saveErrorMessage)
         }
+    }
+
+    private func save() {
+        let store = RestaurantStore(modelContext: modelContext)
+        let cost = parsedCost()
+        do {
+            if let visit {
+                try store.updateVisit(
+                    visit,
+                    for: restaurant,
+                    date: date,
+                    verdict: verdict,
+                    dishesOrdered: dishesOrdered,
+                    favoriteDishes: favoriteDishes,
+                    avoidDishes: avoidDishes,
+                    costPerPerson: cost,
+                    notes: notes
+                )
+            } else {
+                try store.logVisit(
+                    for: restaurant,
+                    date: date,
+                    verdict: verdict,
+                    dishesOrdered: dishesOrdered,
+                    favoriteDishes: favoriteDishes,
+                    avoidDishes: avoidDishes,
+                    costPerPerson: cost,
+                    notes: notes
+                )
+            }
+            dismiss()
+        } catch {
+            saveErrorMessage = error.localizedDescription
+        }
+    }
+
+    private func parsedCost() -> Double? {
+        let normalized = costText
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "€", with: "")
+            .replacingOccurrences(of: ",", with: ".")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let value = Double(normalized), value.isFinite, value > 0 else { return nil }
+        return value
+    }
+
+    private static func costInputString(_ value: Double?) -> String {
+        guard let value, value.isFinite, value > 0 else { return "" }
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "es_ES")
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = 2
+        formatter.usesGroupingSeparator = false
+        return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }
 }

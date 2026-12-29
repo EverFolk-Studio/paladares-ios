@@ -10,6 +10,8 @@ private enum FieldLimit {
     static let address = 250
     static let neighborhood = 100
     static let favoriteDishes = 1000
+    static let avoidDishes = 1000
+    static let routeNames = 400
     static let notes = 3000
     static let phoneNumber = 40
     static let websiteURL = 300
@@ -45,6 +47,7 @@ struct RestaurantDraft: Sendable {
     var verdict: Verdict = .liked
     var priceRange: PriceRange = .moderate
     var favoriteDishes: String = ""
+    var routeNames: [String] = []
     var notes: String = ""
     var phoneNumber: String = ""
     var websiteURL: String = ""
@@ -89,6 +92,7 @@ final class RestaurantStore {
         let address = trimmed(draft.address, limit: FieldLimit.address)
         let neighborhood = trimmed(draft.neighborhood, limit: FieldLimit.neighborhood)
         let favoriteDishes = trimmed(draft.favoriteDishes, limit: FieldLimit.favoriteDishes)
+        let routeNamesRaw = String(Restaurant.serializeRouteNames(draft.routeNames).prefix(FieldLimit.routeNames))
         let notes = trimmed(draft.notes, limit: FieldLimit.notes)
         let phoneNumber = trimmed(draft.phoneNumber, limit: FieldLimit.phoneNumber)
         let websiteURL = trimmed(draft.websiteURL, limit: FieldLimit.websiteURL)
@@ -104,6 +108,7 @@ final class RestaurantStore {
             existing.verdict = draft.verdict
             existing.priceRange = draft.priceRange
             existing.favoriteDishes = favoriteDishes
+            existing.routeNamesRaw = routeNamesRaw
             existing.notes = notes
             existing.phoneNumber = phoneNumber
             existing.websiteURL = websiteURL
@@ -121,6 +126,7 @@ final class RestaurantStore {
                 verdict: draft.verdict,
                 priceRange: draft.priceRange,
                 favoriteDishes: favoriteDishes,
+                routeNames: Restaurant.parseRouteNames(routeNamesRaw),
                 notes: notes,
                 phoneNumber: phoneNumber,
                 websiteURL: websiteURL,
@@ -175,13 +181,19 @@ final class RestaurantStore {
         date: Date,
         verdict: Verdict,
         dishesOrdered: String,
+        favoriteDishes: String = "",
+        avoidDishes: String = "",
+        costPerPerson: Double? = nil,
         notes: String
     ) throws -> VisitLog {
         let visit = VisitLog(
             date: date,
             verdict: verdict,
-            dishesOrdered: dishesOrdered.trimmingCharacters(in: .whitespacesAndNewlines),
-            notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
+            dishesOrdered: trimmed(dishesOrdered, limit: FieldLimit.favoriteDishes),
+            favoriteDishes: trimmed(favoriteDishes, limit: FieldLimit.favoriteDishes),
+            avoidDishes: trimmed(avoidDishes, limit: FieldLimit.avoidDishes),
+            costPerPerson: Self.normalizedCost(costPerPerson),
+            notes: trimmed(notes, limit: FieldLimit.notes),
             restaurant: restaurant
         )
         modelContext.insert(visit)
@@ -195,6 +207,48 @@ final class RestaurantStore {
         spotlight.index(restaurant)
         syncRankingVote(for: restaurant)
         return visit
+    }
+
+    @discardableResult
+    func updateVisit(
+        _ visit: VisitLog,
+        for restaurant: Restaurant,
+        date: Date,
+        verdict: Verdict,
+        dishesOrdered: String,
+        favoriteDishes: String = "",
+        avoidDishes: String = "",
+        costPerPerson: Double? = nil,
+        notes: String
+    ) throws -> VisitLog {
+        visit.date = date
+        visit.verdict = verdict
+        visit.dishesOrdered = trimmed(dishesOrdered, limit: FieldLimit.favoriteDishes)
+        visit.favoriteDishes = trimmed(favoriteDishes, limit: FieldLimit.favoriteDishes)
+        visit.avoidDishes = trimmed(avoidDishes, limit: FieldLimit.avoidDishes)
+        visit.costPerPerson = Self.normalizedCost(costPerPerson)
+        visit.notes = trimmed(notes, limit: FieldLimit.notes)
+
+        restaurant.verdict = verdict
+        let latestDate = (restaurant.visits ?? []).map(\.date).max() ?? date
+        restaurant.lastVisitedAt = latestDate
+
+        try commit("No se pudo guardar la visita.")
+        spotlight.index(restaurant)
+        syncRankingVote(for: restaurant)
+        return visit
+    }
+
+    /// Replaces the route names assigned to a restaurant, trimming and de-duplicating safely.
+    func updateRoutes(_ routeNames: [String], for restaurant: Restaurant) throws {
+        let raw = String(Restaurant.serializeRouteNames(routeNames).prefix(FieldLimit.routeNames))
+        restaurant.routeNamesRaw = raw
+        try commit("No se pudieron guardar las rutas.")
+    }
+
+    private static func normalizedCost(_ value: Double?) -> Double? {
+        guard let value, value.isFinite, value > 0 else { return nil }
+        return value
     }
 
     func deleteVisit(_ visit: VisitLog, from restaurant: Restaurant) throws {
@@ -245,6 +299,14 @@ final class RestaurantStore {
             throw RestaurantStoreError.saveFailed(failureMessage)
         }
         Self.syncWidgetSnapshot(from: modelContext)
+        syncProximityRegionsIfNeeded()
+    }
+
+    private func syncProximityRegionsIfNeeded() {
+        guard ProximityReminderService.isEnabled else { return }
+        let descriptor = FetchDescriptor<Restaurant>()
+        guard let restaurants = try? modelContext.fetch(descriptor) else { return }
+        ProximityReminderService.shared.syncRegions(with: restaurants)
     }
 
     static func syncWidgetSnapshot(from modelContext: ModelContext) {

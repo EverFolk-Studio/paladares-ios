@@ -1,0 +1,408 @@
+import CoreLocation
+import Foundation
+import SwiftData
+import Testing
+@testable import Paladares
+
+@Suite("Paladares Feature Enhancements Tests")
+struct FeatureEnhancementsTests {
+    @MainActor
+    private func makeInMemoryContainer() throws -> ModelContainer {
+        let schema = Schema(versionedSchema: PaladaresSchemaV1.self)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        return try ModelContainer(for: schema, configurations: [config])
+    }
+
+    // MARK: - VisitLog new fields
+
+    @Test("VisitLog exposes favoriteDishes, avoidDishes and costPerPerson with safe CloudKit defaults")
+    func visitLogDefaults() {
+        let visit = VisitLog()
+        #expect(visit.favoriteDishes.isEmpty)
+        #expect(visit.avoidDishes.isEmpty)
+        #expect(visit.costPerPerson == nil)
+    }
+
+    @Test("RestaurantStore persists, trims and edits visit dish highlights and per-person cost")
+    @MainActor
+    func visitLogPersistsNewFields() throws {
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+        let store = RestaurantStore(modelContext: context)
+
+        let restaurant = try store.saveRestaurant(RestaurantDraft(name: "Casa Lucio", verdict: .liked))
+
+        let visit = try store.logVisit(
+            for: restaurant,
+            date: .now,
+            verdict: .repeatVisit,
+            dishesOrdered: "  Huevos rotos  ",
+            favoriteDishes: "  Huevos rotos  ",
+            avoidDishes: "  Postre casero  ",
+            costPerPerson: 28.5,
+            notes: "  Muy bien  "
+        )
+
+        #expect(visit.favoriteDishes == "Huevos rotos")
+        #expect(visit.avoidDishes == "Postre casero")
+        #expect(visit.costPerPerson == 28.5)
+
+        try store.updateVisit(
+            visit,
+            for: restaurant,
+            date: visit.date,
+            verdict: .repeatVisit,
+            dishesOrdered: "Huevos rotos",
+            favoriteDishes: "  Croquetas  ",
+            avoidDishes: "",
+            costPerPerson: -10,
+            notes: "Actualizada"
+        )
+
+        #expect(visit.favoriteDishes == "Croquetas")
+        #expect(visit.avoidDishes.isEmpty)
+        #expect(visit.costPerPerson == nil)
+
+        let fetched = try context.fetch(FetchDescriptor<VisitLog>())
+        let savedVisit = try #require(fetched.first { $0.id == visit.id })
+        #expect(savedVisit.favoriteDishes == "Croquetas")
+        #expect(savedVisit.costPerPerson == nil)
+
+        // Export includes the new fields for future backups.
+        try store.updateVisit(
+            visit,
+            for: restaurant,
+            date: visit.date,
+            verdict: .repeatVisit,
+            dishesOrdered: "Huevos rotos",
+            favoriteDishes: "Croquetas",
+            avoidDishes: "Postre",
+            costPerPerson: 32,
+            notes: ""
+        )
+        let url = try #require(RestaurantExporter.exportJSON(from: [restaurant]))
+        let json = try String(contentsOf: url, encoding: .utf8)
+        #expect(json.contains("Croquetas"))
+        #expect(json.contains("Postre"))
+        #expect(json.contains("32"))
+        RestaurantExporter.cleanupBackupFile()
+    }
+
+    // MARK: - Food roulette
+
+    @Test("FoodRouletteFilter filters candidates by verdict, max price and max distance")
+    @MainActor
+    func rouletteFiltering() {
+        let origin = CLLocationCoordinate2D(latitude: 40.4168, longitude: -3.7038)
+        let nearCoordinate = CLLocationCoordinate2D(latitude: 40.4188, longitude: -3.7038) // ~220 m
+        let farCoordinate = CLLocationCoordinate2D(latitude: 40.4668, longitude: -3.7038) // ~5.5 km
+
+        let cheapNearWant = Restaurant(
+            name: "Barato Cerca Por Probar",
+            latitude: nearCoordinate.latitude,
+            longitude: nearCoordinate.longitude,
+            verdict: .wantToTry,
+            priceRange: .budget
+        )
+        let expensiveNearWant = Restaurant(
+            name: "Caro Cerca Por Probar",
+            latitude: nearCoordinate.latitude,
+            longitude: nearCoordinate.longitude,
+            verdict: .wantToTry,
+            priceRange: .fineDining
+        )
+        let cheapFarWant = Restaurant(
+            name: "Barato Lejos Por Probar",
+            latitude: farCoordinate.latitude,
+            longitude: farCoordinate.longitude,
+            verdict: .wantToTry,
+            priceRange: .budget
+        )
+        let moderateRepeat = Restaurant(
+            name: "Moderado Cerca Repetiria",
+            latitude: nearCoordinate.latitude,
+            longitude: nearCoordinate.longitude,
+            verdict: .repeatVisit,
+            priceRange: .moderate
+        )
+        let noCoordinatesWant = Restaurant(
+            name: "Sin Coordenadas Por Probar",
+            verdict: .wantToTry,
+            priceRange: .budget
+        )
+        let disliked = Restaurant(
+            name: "Descartado",
+            latitude: nearCoordinate.latitude,
+            longitude: nearCoordinate.longitude,
+            verdict: .disliked,
+            priceRange: .budget
+        )
+
+        let all = [cheapNearWant, expensiveNearWant, cheapFarWant, moderateRepeat, noCoordinatesWant, disliked]
+
+        let wantToTry = FoodRouletteFilter(verdict: .wantToTry)
+            .candidates(from: all, userCoordinate: origin)
+        #expect(Set(wantToTry.map(\.name)) == Set([
+            cheapNearWant.name, expensiveNearWant.name, cheapFarWant.name, noCoordinatesWant.name
+        ]))
+
+        let repeatOnly = FoodRouletteFilter(verdict: .repeatVisit)
+            .candidates(from: all, userCoordinate: origin)
+        #expect(repeatOnly.map(\.name) == [moderateRepeat.name])
+
+        let everything = FoodRouletteFilter(verdict: .all)
+            .candidates(from: all, userCoordinate: origin)
+        #expect(everything.count == all.count)
+
+        let maxModerate = FoodRouletteFilter(verdict: .wantToTry, maxPrice: .moderate)
+            .candidates(from: all, userCoordinate: origin)
+        #expect(Set(maxModerate.map(\.name)) == Set([
+            cheapNearWant.name, cheapFarWant.name, noCoordinatesWant.name
+        ]))
+
+        let withinOneKm = FoodRouletteFilter(
+            verdict: .wantToTry,
+            maxPrice: nil,
+            maxDistanceMeters: 1_000
+        ).candidates(from: all, userCoordinate: origin)
+        #expect(Set(withinOneKm.map(\.name)) == Set([cheapNearWant.name, expensiveNearWant.name]))
+
+        // Without user location the distance filter is ignored rather than discarding everything.
+        let noLocation = FoodRouletteFilter(
+            verdict: .wantToTry,
+            maxPrice: nil,
+            maxDistanceMeters: 1_000
+        ).candidates(from: all, userCoordinate: nil)
+        #expect(noLocation.count == 4)
+    }
+
+    @Test("Distance and cost formatters use Spanish conventions")
+    func distanceAndCostFormatting() {
+        #expect(DistanceFormatter.string(meters: 420) == "420 m")
+        #expect(DistanceFormatter.string(meters: 1_800) == "1,8 km")
+        #expect(DistanceFormatter.string(meters: 1_000) == "1 km")
+        #expect(DistanceFormatter.string(meters: -5).isEmpty)
+
+        #expect(CostFormatter.perPerson(25) == "25 €")
+        #expect(CostFormatter.perPerson(25.5) == "25,5 €")
+    }
+
+    // MARK: - Routes
+
+    @Test("Restaurant routeNames parses separators and removes case-insensitive duplicates")
+    func routeNamesParsing() {
+        let restaurant = Restaurant(name: "La Tasca")
+        restaurant.routeNames = ["Tapas Centro", " escapada Cádiz ", "tapas centro", "", "Tapas Centro"]
+        #expect(restaurant.routeNamesRaw == "Tapas Centro, escapada Cádiz")
+        #expect(restaurant.routeNames == ["Tapas Centro", "escapada Cádiz"])
+
+        restaurant.routeNamesRaw = "Ruta 1; Ruta 2 | ruta 1\nRuta 3,  "
+        #expect(restaurant.routeNames == ["Ruta 1", "Ruta 2", "Ruta 3"])
+    }
+
+    @Test("RoutePackage export/import creates wantToTry restaurants on the route and skips duplicates")
+    @MainActor
+    func routePackageExportImport() throws {
+        let sourceContainer = try makeInMemoryContainer()
+        let sourceStore = RestaurantStore(modelContext: sourceContainer.mainContext)
+
+        let r1 = try sourceStore.saveRestaurant(RestaurantDraft(
+            name: "Casa Brava",
+            address: "Calle de Ponzano 42",
+            neighborhood: "Chamberí",
+            latitude: 40.4398,
+            longitude: -3.6992,
+            cuisine: "Española",
+            verdict: .repeatVisit,
+            priceRange: .moderate,
+            favoriteDishes: "Torreznos",
+            routeNames: ["Tapas Centro"]
+        ))
+        let r2 = try sourceStore.saveRestaurant(RestaurantDraft(
+            name: "La Venencia",
+            address: "Calle de Echegaray 7",
+            neighborhood: "Barrio de las Letras",
+            verdict: .liked,
+            priceRange: .budget,
+            favoriteDishes: "Manzanilla",
+            routeNames: ["Tapas Centro"]
+        ))
+
+        let url = try #require(RestaurantExporter.exportRoute(title: "Tapas Centro", restaurants: [r1, r2]))
+        #expect(FileManager.default.fileExists(atPath: url.path))
+
+        let data = try Data(contentsOf: url)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let package = try decoder.decode(RoutePackage.self, from: data)
+        #expect(package.title == "Tapas Centro")
+        #expect(package.restaurants.count == 2)
+        #expect(package.restaurants.first?.routeNames == ["Tapas Centro"])
+
+        let destinationContainer = try makeInMemoryContainer()
+        let destinationContext = destinationContainer.mainContext
+        let destinationStore = RestaurantStore(modelContext: destinationContext)
+
+        let firstImport = try RestaurantExporter.importRoute(data: data, into: destinationStore, existing: [])
+        #expect(firstImport.routeTitle == "Tapas Centro")
+        #expect(firstImport.importedCount == 2)
+        #expect(firstImport.skippedCount == 0)
+
+        let imported = try destinationContext.fetch(FetchDescriptor<Restaurant>())
+        #expect(imported.count == 2)
+        #expect(imported.allSatisfy { $0.verdict == .wantToTry })
+        #expect(imported.allSatisfy { $0.routeNames == ["Tapas Centro"] })
+        #expect(Set(imported.map(\.name)) == Set(["Casa Brava", "La Venencia"]))
+
+        // Re-importing the same route must not duplicate restaurants.
+        let secondImport = try RestaurantExporter.importRoute(data: data, into: destinationStore, existing: imported)
+        #expect(secondImport.importedCount == 0)
+        #expect(secondImport.skippedCount == 2)
+        #expect(try destinationContext.fetch(FetchDescriptor<Restaurant>()).count == 2)
+
+        // A pre-existing restaurant with the same name and address (different id) is also skipped.
+        let existingRestaurant = Restaurant(name: "Casa Brava", address: "Calle de Ponzano 42")
+        destinationContext.insert(existingRestaurant)
+        try destinationContext.save()
+        let existing = try destinationContext.fetch(FetchDescriptor<Restaurant>())
+        let thirdImport = try RestaurantExporter.importRoute(data: data, into: destinationStore, existing: existing)
+        #expect(thirdImport.importedCount == 0)
+        #expect(try destinationContext.fetch(FetchDescriptor<Restaurant>()).count == 3)
+
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    @Test("RouteGrouping aggregates restaurants into case-insensitive routes")
+    func routeGrouping() {
+        let a = Restaurant(name: "A", routeNames: ["Tapas Centro"])
+        let b = Restaurant(name: "B", routeNames: ["tapas centro", "Escapada Cádiz"])
+        let c = Restaurant(name: "C", routeNames: ["Escapada Cádiz"])
+
+        let groups = RouteGrouping.groups(from: [a, b, c])
+        #expect(groups.count == 2)
+        #expect(groups.first(where: { $0.name == "Tapas Centro" })?.restaurants.map(\.name) == ["A", "B"])
+        #expect(groups.first(where: { $0.name == "Escapada Cádiz" })?.restaurants.map(\.name) == ["B", "C"])
+    }
+
+    // MARK: - Directions & proximity
+
+    @Test("DirectionsService builds app and web fallback URLs for Google Maps and Waze")
+    func directionsURLs() {
+        let googleApp = DirectionsService.googleMapsAppURL(latitude: 40.4168, longitude: -3.7038)
+        #expect(googleApp?.scheme == "comgooglemaps")
+        #expect(googleApp?.absoluteString.contains("40.416800,-3.703800") == true)
+
+        let googleWeb = DirectionsService.googleMapsWebURL(latitude: 40.4168, longitude: -3.7038)
+        #expect(googleWeb?.host == "www.google.com")
+        let googleComponents = URLComponents(url: googleWeb!, resolvingAgainstBaseURL: false)
+        #expect(googleComponents?.queryItems?.first(where: { $0.name == "api" })?.value == "1")
+
+        let wazeApp = DirectionsService.wazeAppURL(latitude: 40.4168, longitude: -3.7038)
+        #expect(wazeApp?.scheme == "waze")
+        #expect(wazeApp?.absoluteString == "waze://?ll=40.416800,-3.703800&navigate=yes")
+
+        let wazeWeb = DirectionsService.wazeWebURL(latitude: 40.4168, longitude: -3.7038)
+        #expect(wazeWeb?.host == "www.waze.com")
+        #expect(wazeWeb?.absoluteString.contains("navigate=yes") == true)
+
+        #expect(DirectionsService.wazeAppURL(latitude: .nan, longitude: 0) == nil)
+    }
+
+    @Test("ProximityReminderService selects up to 20 nearest wantToTry regions with 350 m radius")
+    @MainActor
+    func proximityRegionSelection() {
+        let origin = CLLocationCoordinate2D(latitude: 40.4168, longitude: -3.7038)
+        var restaurants: [Restaurant] = []
+        for index in 0..<25 {
+            let offset = Double(index + 1) * 0.001
+            restaurants.append(Restaurant(
+                name: "Por probar \(index)",
+                latitude: origin.latitude + offset,
+                longitude: origin.longitude,
+                verdict: .wantToTry
+            ))
+        }
+        // Non-candidates must never be monitored.
+        restaurants.append(Restaurant(
+            name: "Repetiría Cerca",
+            latitude: origin.latitude,
+            longitude: origin.longitude,
+            verdict: .repeatVisit
+        ))
+        restaurants.append(Restaurant(
+            name: "Sin Coordenadas",
+            verdict: .wantToTry
+        ))
+
+        let regions = ProximityReminderService.regionsToMonitor(for: restaurants, around: origin)
+        #expect(regions.count == 20)
+        #expect(regions.allSatisfy { $0.radius == 350 })
+        #expect(regions.allSatisfy { $0.notifyOnEntry && !$0.notifyOnExit })
+        let noCoordinatesID = try! #require(restaurants.last).id.uuidString
+        #expect(regions.allSatisfy { $0.identifier != noCoordinatesID })
+
+        let closest = restaurants[0]
+        #expect(regions.first?.identifier == closest.id.uuidString)
+        #expect(!regions.contains(where: { $0.identifier == restaurants[24].id.uuidString }))
+    }
+
+    // MARK: - RankingEntry coordinates
+
+    @Test("RankingEntry decodes with and without coordinates and validates its coordinate")
+    func rankingEntryCoordinatesDecoding() throws {
+        let withCoordinates = """
+        {"id":"a","name":"Casa Brava","neighborhood":"Chamberí","cuisine":"Española","count":14,"latitude":40.4398,"longitude":-3.6992}
+        """
+        let entryWith = try JSONDecoder().decode(RankingEntry.self, from: Data(withCoordinates.utf8))
+        #expect(entryWith.latitude == 40.4398)
+        #expect(entryWith.longitude == -3.6992)
+        let coordinate = try #require(entryWith.coordinate)
+        #expect(coordinate.latitude == 40.4398)
+        #expect(coordinate.longitude == -3.6992)
+
+        let withoutCoordinates = """
+        {"id":"b","name":"Asador El Roble","neighborhood":"Centro","cuisine":"Carnes","count":9}
+        """
+        let entryWithout = try JSONDecoder().decode(RankingEntry.self, from: Data(withoutCoordinates.utf8))
+        #expect(entryWithout.latitude == nil)
+        #expect(entryWithout.longitude == nil)
+        #expect(entryWithout.coordinate?.latitude == nil)
+
+        let zeroCoordinates = RankingEntry(
+            id: "c", name: "Null Island", neighborhood: "", cuisine: "", count: 1,
+            latitude: 0, longitude: 0
+        )
+        #expect(zeroCoordinates.coordinate?.latitude == nil)
+
+        let nonFinite = RankingEntry(
+            id: "d", name: "NaN", neighborhood: "", cuisine: "", count: 1,
+            latitude: .nan, longitude: -3.7
+        )
+        #expect(nonFinite.coordinate?.latitude == nil)
+    }
+
+    @Test("ProximityReminderService enforces a 24 hour cooldown per restaurant")
+    @MainActor
+    func proximityCooldown() throws {
+        let suiteName = "paladares-proximity-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let restaurantID = UUID()
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+
+        #expect(ProximityReminderService.canNotify(restaurantID: restaurantID, now: now, defaults: defaults))
+
+        ProximityReminderService.markNotified(restaurantID: restaurantID, at: now, defaults: defaults)
+        #expect(!ProximityReminderService.canNotify(
+            restaurantID: restaurantID,
+            now: now.addingTimeInterval(23 * 3_600),
+            defaults: defaults
+        ))
+        #expect(ProximityReminderService.canNotify(
+            restaurantID: restaurantID,
+            now: now.addingTimeInterval(24 * 3_600),
+            defaults: defaults
+        ))
+    }
+}

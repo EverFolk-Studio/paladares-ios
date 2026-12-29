@@ -41,7 +41,7 @@
 	<key>RANKING_API_BASE_URL</key>
 	<string>$(RANKING_API_BASE_URL)</string>
 	<key>CFBundleVersion</key>
-	<string>19</string>
+	<string>20</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
@@ -52,6 +52,13 @@
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Paladares usa tu ubicación para mostrar restaurantes cercanos en el mapa y facilitar la búsqueda de sitios nuevos.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>De forma totalmente opcional y 100% local, Paladares puede avisarte cuando pasas cerca de un restaurante guardado como «Por probar». Tu ubicación nunca se envía a ningún servidor y puedes desactivarlo en cualquier momento.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>comgooglemaps</string>
+		<string>waze</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

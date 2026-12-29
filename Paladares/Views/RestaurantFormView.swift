@@ -7,6 +7,7 @@ import SwiftUI
 struct RestaurantFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(UserLocationProvider.self) private var locationProvider
     @Query private var existingRestaurants: [Restaurant]
 
     let restaurant: Restaurant?
@@ -32,7 +33,17 @@ struct RestaurantFormView: View {
     @State private var showingPlaceSearch = false
     @State private var saveErrorMessage: String?
 
+    @State private var inlineSearchEngine = PlaceSearchEngine()
+    @FocusState private var isNameFieldFocused: Bool
+    @State private var suppressAutocomplete = false
+
     private var isEditing: Bool { restaurant != nil }
+
+    private var shouldShowInlineAutocomplete: Bool {
+        let trimmedCount = name.trimmingCharacters(in: .whitespacesAndNewlines).count
+        guard trimmedCount >= 2, !suppressAutocomplete else { return false }
+        return !inlineSearchEngine.suggestions.isEmpty || inlineSearchEngine.isSearching
+    }
 
     private var duplicateMatch: Restaurant? {
         guard !isEditing else { return nil }
@@ -89,6 +100,47 @@ struct RestaurantFormView: View {
 
                     TextField("Nombre del restaurante", text: $name)
                         .textContentType(.organizationName)
+                        .focused($isNameFieldFocused)
+
+                    if shouldShowInlineAutocomplete {
+                        if inlineSearchEngine.isSearching && inlineSearchEngine.suggestions.isEmpty {
+                            HStack(spacing: 8) {
+                                ProgressView()
+                                    .controlSize(.small)
+                                Text("Buscando sugerencias…")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, 2)
+                        }
+
+                        ForEach(Array(inlineSearchEngine.suggestions.prefix(5)), id: \.self) { suggestion in
+                            Button {
+                                selectInlineSuggestion(suggestion)
+                            } label: {
+                                HStack(alignment: .top, spacing: 10) {
+                                    Image(systemName: "mappin.and.ellipse")
+                                        .foregroundStyle(.secondary)
+                                        .padding(.top, 2)
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(suggestion.title)
+                                            .fontWeight(.semibold)
+                                            .foregroundStyle(.primary)
+
+                                        if !suggestion.subtitle.isEmpty {
+                                            Text(suggestion.subtitle)
+                                                .font(.subheadline)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
 
                     TextField("Dirección", text: $address)
                         .textContentType(.fullStreetAddress)
@@ -213,7 +265,51 @@ struct RestaurantFormView: View {
             .task(id: photoData) {
                 decodedImage = ImageProcessor.swiftUIImage(from: photoData)
             }
+            .task {
+                inlineSearchEngine.updateSearchRegion(around: locationProvider.currentCoordinate)
+            }
+            .onChange(of: locationProvider.currentCoordinate?.latitude) {
+                inlineSearchEngine.updateSearchRegion(around: locationProvider.currentCoordinate)
+            }
+            .onChange(of: locationProvider.currentCoordinate?.longitude) {
+                inlineSearchEngine.updateSearchRegion(around: locationProvider.currentCoordinate)
+            }
+            .onChange(of: name) { _, newValue in
+                if suppressAutocomplete {
+                    suppressAutocomplete = false
+                    return
+                }
+                guard !isEditing || isNameFieldFocused else { return }
+                if newValue.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 {
+                    inlineSearchEngine.query = newValue
+                } else {
+                    inlineSearchEngine.clearSearch()
+                }
+            }
             .persistenceErrorAlert($saveErrorMessage)
+        }
+    }
+
+    private func selectInlineSuggestion(_ completion: MKLocalSearchCompletion) {
+        suppressAutocomplete = true
+        Task {
+            guard let resolved = await inlineSearchEngine.resolvePlace(completion) else {
+                suppressAutocomplete = false
+                return
+            }
+            name = resolved.name
+            address = resolved.address
+            neighborhood = resolved.neighborhood
+            latitude = resolved.latitude
+            longitude = resolved.longitude
+            if !resolved.phoneNumber.isEmpty {
+                phoneNumber = resolved.phoneNumber
+            }
+            if !resolved.websiteURL.isEmpty {
+                websiteURL = resolved.websiteURL
+            }
+            inlineSearchEngine.clearSearch()
+            isNameFieldFocused = false
         }
     }
 
