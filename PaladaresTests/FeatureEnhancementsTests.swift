@@ -939,4 +939,41 @@ struct FeatureEnhancementsTests {
         #expect(engine.isSearching == false)
         #expect(engine.query.isEmpty)
     }
+
+    @Test("AuthSessionStore executes PKCE flow via OAuthProviderAdapter seam")
+    @MainActor
+    func authSessionStoreUsesOAuthAdapterSeam() async {
+        struct MockAdapter: OAuthProviderAdapter {
+            let provider: AuthProvider = .github
+            let callbackScheme = "paladares"
+            let redirectURI = "paladares://oauth/github"
+            let failureMessage = "Mock failed"
+
+            func authorizationURL(challenge: String, state: String) -> URL? {
+                URL(string: "https://example.com/auth?state=\(state)&challenge=\(challenge)")
+            }
+
+            func exchangeCode(_ code: String, verifier: String) async throws -> AuthUserSession {
+                #expect(code == "mock_code_123")
+                #expect(!verifier.isEmpty)
+                return AuthUserSession(provider: .github, userID: "u_mock", displayName: "Mock User", email: nil)
+            }
+        }
+
+        let suiteName = "test.oauth.adapter.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = AuthSessionStore(configuration: .fromBundle(), defaults: defaults)
+        defer { store.deleteAccount() }
+
+        await store.signIn(using: MockAdapter()) { authURL, _ in
+            let state = URLComponents(url: authURL, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "state" })?.value ?? ""
+            return URL(string: "paladares://oauth/github?code=mock_code_123&state=\(state)")!
+        }
+
+        #expect(store.session?.userID == "u_mock")
+        #expect(store.errorMessage == nil)
+    }
 }

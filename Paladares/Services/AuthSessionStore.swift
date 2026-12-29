@@ -126,6 +126,78 @@ enum AuthPKCE {
     }
 }
 
+/// Adapter seam for PKCE-based OAuth providers (Google, GitHub, or test mocks).
+protocol OAuthProviderAdapter: Sendable {
+    var provider: AuthProvider { get }
+    var callbackScheme: String { get }
+    var redirectURI: String { get }
+    var failureMessage: String { get }
+    func authorizationURL(challenge: String, state: String) -> URL?
+    func exchangeCode(_ code: String, verifier: String) async throws -> AuthUserSession
+}
+
+struct GoogleOAuthAdapter: OAuthProviderAdapter {
+    let clientID: String
+    let callbackScheme: String
+    var provider: AuthProvider { .google }
+    var redirectURI: String { "\(callbackScheme):/oauthredirect" }
+    var failureMessage: String { "No se pudo iniciar sesión con Google." }
+
+    func authorizationURL(challenge: String, state: String) -> URL? {
+        var components = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
+        components.queryItems = [
+            URLQueryItem(name: "client_id", value: clientID),
+            URLQueryItem(name: "redirect_uri", value: redirectURI),
+            URLQueryItem(name: "response_type", value: "code"),
+            URLQueryItem(name: "scope", value: "openid profile email"),
+            URLQueryItem(name: "code_challenge", value: challenge),
+            URLQueryItem(name: "code_challenge_method", value: "S256"),
+            URLQueryItem(name: "state", value: state)
+        ]
+        return components.url
+    }
+
+    func exchangeCode(_ code: String, verifier: String) async throws -> AuthUserSession {
+        try await AuthSessionStore.exchangeGoogleCode(
+            code,
+            verifier: verifier,
+            clientID: clientID,
+            redirectURI: redirectURI
+        )
+    }
+}
+
+struct GitHubOAuthAdapter: OAuthProviderAdapter {
+    let clientID: String
+    let exchangeURL: URL
+    var provider: AuthProvider { .github }
+    var callbackScheme: String { "paladares" }
+    var redirectURI: String { "\(callbackScheme)://oauth/github" }
+    var failureMessage: String { "No se pudo iniciar sesión con GitHub." }
+
+    func authorizationURL(challenge: String, state: String) -> URL? {
+        var components = URLComponents(string: "https://github.com/login/oauth/authorize")!
+        components.queryItems = [
+            URLQueryItem(name: "client_id", value: clientID),
+            URLQueryItem(name: "redirect_uri", value: redirectURI),
+            URLQueryItem(name: "scope", value: "read:user user:email"),
+            URLQueryItem(name: "state", value: state),
+            URLQueryItem(name: "code_challenge", value: challenge),
+            URLQueryItem(name: "code_challenge_method", value: "S256")
+        ]
+        return components.url
+    }
+
+    func exchangeCode(_ code: String, verifier: String) async throws -> AuthUserSession {
+        try await AuthSessionStore.exchangeGitHubCode(
+            code,
+            verifier: verifier,
+            redirectURI: redirectURI,
+            exchangeURL: exchangeURL
+        )
+    }
+}
+
 /// Optional OAuth session manager (Apple, Google, GitHub) backed by Keychain.
 @MainActor
 @Observable
@@ -198,43 +270,7 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
             errorMessage = "Falta configurar GOOGLE_IOS_CLIENT_ID y GOOGLE_REVERSED_CLIENT_ID en Local.xcconfig."
             return
         }
-
-        isAuthenticating = true
-        errorMessage = nil
-        defer { isAuthenticating = false }
-
-        let verifier = AuthPKCE.randomURLSafeString()
-        let challenge = AuthPKCE.codeChallenge(for: verifier)
-        let state = AuthPKCE.randomURLSafeString(byteCount: 16)
-        let redirectURI = "\(reversedScheme):/oauthredirect"
-
-        var components = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
-        components.queryItems = [
-            URLQueryItem(name: "client_id", value: clientID),
-            URLQueryItem(name: "redirect_uri", value: redirectURI),
-            URLQueryItem(name: "response_type", value: "code"),
-            URLQueryItem(name: "scope", value: "openid profile email"),
-            URLQueryItem(name: "code_challenge", value: challenge),
-            URLQueryItem(name: "code_challenge_method", value: "S256"),
-            URLQueryItem(name: "state", value: state)
-        ]
-
-        guard let authURL = components.url else { return }
-
-        do {
-            let callbackURL = try await startWebAuthSession(url: authURL, callbackScheme: reversedScheme)
-            let code = try extractVerifiedCode(from: callbackURL, expectedState: state)
-            let userSession = try await exchangeGoogleCode(code, verifier: verifier, clientID: clientID, redirectURI: redirectURI)
-            persistSession(userSession)
-        } catch is CancellationError {
-            return
-        } catch {
-            if (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin {
-                return
-            }
-            authLogger.error("Google OAuth failed: \(error.localizedDescription, privacy: .public)")
-            errorMessage = "No se pudo iniciar sesión con Google."
-        }
+        await signIn(using: GoogleOAuthAdapter(clientID: clientID, callbackScheme: reversedScheme))
     }
 
     func signInWithGitHub() async {
@@ -243,7 +279,14 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
             errorMessage = "Falta configurar GITHUB_CLIENT_ID y GITHUB_TOKEN_EXCHANGE_URL en Local.xcconfig."
             return
         }
+        await signIn(using: GitHubOAuthAdapter(clientID: clientID, exchangeURL: exchangeURL))
+    }
 
+    /// Runs the shared PKCE OAuth flow through any `OAuthProviderAdapter` (including mock adapters in tests).
+    func signIn(
+        using adapter: any OAuthProviderAdapter,
+        webAuthRunner: ((URL, String) async throws -> URL)? = nil
+    ) async {
         isAuthenticating = true
         errorMessage = nil
         defer { isAuthenticating = false }
@@ -251,30 +294,18 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
         let verifier = AuthPKCE.randomURLSafeString()
         let challenge = AuthPKCE.codeChallenge(for: verifier)
         let state = AuthPKCE.randomURLSafeString(byteCount: 16)
-        let callbackScheme = "paladares"
-        let redirectURI = "\(callbackScheme)://oauth/github"
 
-        var components = URLComponents(string: "https://github.com/login/oauth/authorize")!
-        components.queryItems = [
-            URLQueryItem(name: "client_id", value: clientID),
-            URLQueryItem(name: "redirect_uri", value: redirectURI),
-            URLQueryItem(name: "scope", value: "read:user user:email"),
-            URLQueryItem(name: "state", value: state),
-            URLQueryItem(name: "code_challenge", value: challenge),
-            URLQueryItem(name: "code_challenge_method", value: "S256")
-        ]
-
-        guard let authURL = components.url else { return }
+        guard let authURL = adapter.authorizationURL(challenge: challenge, state: state) else { return }
 
         do {
-            let callbackURL = try await startWebAuthSession(url: authURL, callbackScheme: callbackScheme)
+            let callbackURL: URL
+            if let webAuthRunner {
+                callbackURL = try await webAuthRunner(authURL, adapter.callbackScheme)
+            } else {
+                callbackURL = try await startWebAuthSession(url: authURL, callbackScheme: adapter.callbackScheme)
+            }
             let code = try extractVerifiedCode(from: callbackURL, expectedState: state)
-            let userSession = try await exchangeGitHubCode(
-                code,
-                verifier: verifier,
-                redirectURI: redirectURI,
-                exchangeURL: exchangeURL
-            )
+            let userSession = try await adapter.exchangeCode(code, verifier: verifier)
             persistSession(userSession)
         } catch is CancellationError {
             return
@@ -282,8 +313,8 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
             if (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin {
                 return
             }
-            authLogger.error("GitHub OAuth failed: \(error.localizedDescription, privacy: .public)")
-            errorMessage = "No se pudo iniciar sesión con GitHub."
+            authLogger.error("\(adapter.provider.displayName, privacy: .public) OAuth failed: \(error.localizedDescription, privacy: .public)")
+            errorMessage = adapter.failureMessage
         }
     }
 
@@ -340,7 +371,7 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
         return code
     }
 
-    private func exchangeGoogleCode(
+    static func exchangeGoogleCode(
         _ code: String,
         verifier: String,
         clientID: String,
@@ -391,7 +422,7 @@ final class AuthSessionStore: NSObject, ASWebAuthenticationPresentationContextPr
         )
     }
 
-    private func exchangeGitHubCode(
+    static func exchangeGitHubCode(
         _ code: String,
         verifier: String,
         redirectURI: String,
