@@ -923,4 +923,20 @@ struct FeatureEnhancementsTests {
         #expect(state.reminderEnabled == false)
         #expect(state.proximityEnabled == false)
     }
+
+    @Test("PlaceSearchEngine enforces minimum inline length and clears search cleanly")
+    @MainActor
+    func placeSearchEngineInlineQueryGating() {
+        let engine = PlaceSearchEngine()
+        engine.updateInlineQuery("A", isActive: true)
+        #expect(engine.isSearching == false)
+        #expect(engine.suggestions.isEmpty)
+
+        engine.updateInlineQuery("La", isActive: true)
+        #expect(engine.isSearching == true)
+
+        engine.clearSearch()
+        #expect(engine.isSearching == false)
+        #expect(engine.query.isEmpty)
+    }
 }

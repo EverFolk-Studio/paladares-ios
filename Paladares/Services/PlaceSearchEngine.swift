@@ -20,6 +20,7 @@ struct PlaceSearchResult: Identifiable, Sendable {
 @Observable
 final class PlaceSearchEngine: NSObject, MKLocalSearchCompleterDelegate {
     static let defaultBiasSpanMeters: CLLocationDistance = 25_000
+    static let minimumInlineQueryLength = 2
 
     var query: String = "" {
         didSet {
@@ -30,6 +31,7 @@ final class PlaceSearchEngine: NSObject, MKLocalSearchCompleterDelegate {
     private(set) var suggestions: [MKLocalSearchCompletion] = []
     private(set) var isSearching: Bool = false
     private(set) var searchRegion: MKCoordinateRegion?
+    private(set) var isSuppressed: Bool = false
     var errorMessage: String?
 
     private let completer = MKLocalSearchCompleter()
@@ -73,6 +75,31 @@ final class PlaceSearchEngine: NSObject, MKLocalSearchCompleterDelegate {
             guard !Task.isCancelled else { return }
             completer.queryFragment = trimmed
         }
+    }
+
+    /// Drives inline autocomplete with minimum-length gating and post-selection suppression.
+    func updateInlineQuery(_ text: String, isActive: Bool) {
+        if isSuppressed {
+            isSuppressed = false
+            return
+        }
+        guard isActive else { return }
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).count >= Self.minimumInlineQueryLength {
+            query = text
+        } else {
+            clearSearch()
+        }
+    }
+
+    /// Resolves a tapped suggestion while suppressing the immediate follow-up `onChange` cycle.
+    func selectSuggestion(_ completion: MKLocalSearchCompletion) async -> PlaceSearchResult? {
+        isSuppressed = true
+        guard let resolved = await resolvePlace(completion) else {
+            isSuppressed = false
+            return nil
+        }
+        clearSearch()
+        return resolved
     }
 
     func clearSearch() {

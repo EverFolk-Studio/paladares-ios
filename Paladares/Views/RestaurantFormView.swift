@@ -35,13 +35,12 @@ struct RestaurantFormView: View {
 
     @State private var inlineSearchEngine = PlaceSearchEngine()
     @FocusState private var isNameFieldFocused: Bool
-    @State private var suppressAutocomplete = false
 
     private var isEditing: Bool { restaurant != nil }
 
     private var shouldShowInlineAutocomplete: Bool {
         let trimmedCount = name.trimmingCharacters(in: .whitespacesAndNewlines).count
-        guard trimmedCount >= 2, !suppressAutocomplete else { return false }
+        guard trimmedCount >= PlaceSearchEngine.minimumInlineQueryLength, !inlineSearchEngine.isSuppressed else { return false }
         return !inlineSearchEngine.suggestions.isEmpty || inlineSearchEngine.isSearching
     }
 
@@ -275,26 +274,15 @@ struct RestaurantFormView: View {
                 inlineSearchEngine.updateSearchRegion(around: locationProvider.currentCoordinate)
             }
             .onChange(of: name) { _, newValue in
-                if suppressAutocomplete {
-                    suppressAutocomplete = false
-                    return
-                }
-                guard !isEditing || isNameFieldFocused else { return }
-                if newValue.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 {
-                    inlineSearchEngine.query = newValue
-                } else {
-                    inlineSearchEngine.clearSearch()
-                }
+                inlineSearchEngine.updateInlineQuery(newValue, isActive: !isEditing || isNameFieldFocused)
             }
             .persistenceErrorAlert($saveErrorMessage)
         }
     }
 
     private func selectInlineSuggestion(_ completion: MKLocalSearchCompletion) {
-        suppressAutocomplete = true
         Task {
-            guard let resolved = await inlineSearchEngine.resolvePlace(completion) else {
-                suppressAutocomplete = false
+            guard let resolved = await inlineSearchEngine.selectSuggestion(completion) else {
                 return
             }
             name = resolved.name
@@ -308,7 +296,6 @@ struct RestaurantFormView: View {
             if !resolved.websiteURL.isEmpty {
                 websiteURL = resolved.websiteURL
             }
-            inlineSearchEngine.clearSearch()
             isNameFieldFocused = false
         }
     }
