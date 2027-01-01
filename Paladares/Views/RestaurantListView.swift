@@ -21,6 +21,7 @@ struct RestaurantListView: View {
     @State private var showingStatsSheet = false
     @State private var showingRouletteSheet = false
     @State private var showingRoutesSheet = false
+    @State private var showingTipJarSheet = false
     @State private var pendingSharedPlace: PendingSharedPlace?
     @State private var randomPick: Restaurant?
     @State private var saveErrorMessage: String?
@@ -97,6 +98,9 @@ struct RestaurantListView: View {
                 .padding(.vertical, 8)
             }
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .overlay(alignment: .bottomTrailing) {
+                floatingTipJarButton
+            }
             .navigationTitle("Paladares")
             .searchable(text: filterBinding.searchText, prompt: "Nombre, barrio, cocina o plato")
             .toolbar {
@@ -167,6 +171,10 @@ struct RestaurantListView: View {
             }
             .sheet(isPresented: $showingPrivacySheet) {
                 PrivacyInfoSheet()
+            }
+            .sheet(isPresented: $showingTipJarSheet) {
+                TipJarSheet()
+                    .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showingAccountSheet) {
                 AccountSheet()
@@ -253,6 +261,28 @@ struct RestaurantListView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var floatingTipJarButton: some View {
+        Button {
+            showingTipJarSheet = true
+        } label: {
+            Image(systemName: "cup.and.saucer.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.orange)
+                .frame(width: 44, height: 44)
+                .background(.regularMaterial, in: Circle())
+                .overlay(
+                    Circle()
+                        .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.14), radius: 8, y: 4)
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, 16)
+        .padding(.bottom, 14)
+        .accessibilityLabel("Invitar a un café")
+        .accessibilityHint("Abre las opciones voluntarias para apoyar a Paladares")
     }
 
     private var filterAndSortMenu: some View {

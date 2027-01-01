@@ -59,6 +59,7 @@
 		CFE819D228E756CAD069B713 /* RestaurantFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3FD0FBDB07D7D29731BCAFB /* RestaurantFilter.swift */; };
 		D817F5E48D4F1066776093F4 /* RestaurantStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E2C12E2643A24BBA9A2E617 /* RestaurantStore.swift */; };
 		DBE67B88658BCE92C0B5ECA0 /* PlaceSearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B877B86BBA4E89EF5B18A431 /* PlaceSearchEngine.swift */; };
+		E079C8D1F229A6F9067F6813 /* TipJarSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52FEBCC24BECF4E49C1017BC /* TipJarSheet.swift */; };
 		E6DC9249AE83DC4C56ACA4FC /* ProximityReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4603B4298D69642561226782 /* ProximityReminderService.swift */; };
 		E84BA66A4654B7C29F36AF3C /* RestaurantRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2941527F2D5A6CA8EC1EE509 /* RestaurantRowView.swift */; };
 		F67EE3409509429C74172E01 /* CloudMigrationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30632A2505427E13A8E8C04A /* CloudMigrationService.swift */; };
@@ -121,6 +122,7 @@
 		4D47DC5A8AC68F066A19611F /* DirectionsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectionsService.swift; sourceTree = "<group>"; };
 		50B65EDF354813E6FF6A1D09 /* FoodRouletteEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodRouletteEngine.swift; sourceTree = "<group>"; };
 		515DEF35D5A957AD2C9003ED /* VerdictBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerdictBadge.swift; sourceTree = "<group>"; };
+		52FEBCC24BECF4E49C1017BC /* TipJarSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJarSheet.swift; sourceTree = "<group>"; };
 		555CF126BE05423474362337 /* LiquidGlassTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassTheme.swift; sourceTree = "<group>"; };
 		60D8D9F3E36A28F108068C87 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		64687B03EB4BBC99D9B0F55E /* Restaurant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Restaurant.swift; sourceTree = "<group>"; };
@@ -241,6 +243,7 @@
 				DEA1736894CE492559228BE2 /* RestaurantMapView.swift */,
 				9EFD6165B1942C70C8B43452 /* RoutesView.swift */,
 				F1D6646CF9745FCFE5A7CA72 /* StatsView.swift */,
+				52FEBCC24BECF4E49C1017BC /* TipJarSheet.swift */,
 				6E7CF8792F286904C052EF86 /* Components */,
 			);
 			path = Views;
@@ -516,6 +519,7 @@
 				61D7089E46DD857C93D302CB /* SharedInboxStore.swift in Sources */,
 				14E78F97E32EFA2ED3C1A4D8 /* SpotlightIndexer.swift in Sources */,
 				751D094CC97E82584DFE9F9E /* StatsView.swift in Sources */,
+				E079C8D1F229A6F9067F6813 /* TipJarSheet.swift in Sources */,
 				8554D18553D6A00012172E16 /* TipJarStore.swift in Sources */,
 				3082C748C3B8785070EBB0CF /* UserLocationProvider.swift in Sources */,
 				405EA0DE88F97FA9825D3765 /* VerdictBadge.swift in Sources */,
@@ -549,7 +553,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PaladaresWidget/PaladaresWidget.entitlements;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PaladaresWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -558,7 +562,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = es.everfolkstudio.paladares.widget;
 				PRODUCT_NAME = PaladaresWidget;
 				SDKROOT = iphoneos;
@@ -571,7 +575,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PaladaresShareExtension/PaladaresShareExtension.entitlements;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PaladaresShareExtension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -580,7 +584,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = es.everfolkstudio.paladares.share;
 				PRODUCT_NAME = PaladaresShareExtension;
 				SDKROOT = iphoneos;
@@ -735,7 +739,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PaladaresShareExtension/PaladaresShareExtension.entitlements;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PaladaresShareExtension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -744,7 +748,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = es.everfolkstudio.paladares.share;
 				PRODUCT_NAME = PaladaresShareExtension;
 				SDKROOT = iphoneos;
@@ -760,7 +764,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Paladares/App/Paladares.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Paladares/App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -768,7 +772,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = es.everfolkstudio.paladares;
 				PRODUCT_NAME = Paladares;
 				SDKROOT = iphoneos;
@@ -802,7 +806,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Paladares/App/Paladares.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Paladares/App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -810,7 +814,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = es.everfolkstudio.paladares;
 				PRODUCT_NAME = Paladares;
 				SDKROOT = iphoneos;
@@ -822,7 +826,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PaladaresWidget/PaladaresWidget.entitlements;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PaladaresWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -831,7 +835,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = es.everfolkstudio.paladares.widget;
 				PRODUCT_NAME = PaladaresWidget;
 				SDKROOT = iphoneos;
