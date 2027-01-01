@@ -10,6 +10,7 @@
 
 **Diario gastronómico privado para iPhone: recuerda cada restaurante que visitas, qué pedir y si merece la pena repetir.**
 
+[![App Store](https://img.shields.io/badge/App_Store-Descargar-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/es/app/paladares/id6853808695)
 [![iOS CI](https://github.com/EverFolk-Studio/paladares-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/EverFolk-Studio/paladares-ios/actions/workflows/ci.yml)
 ![Swift 6.0](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)
 ![iOS 17.0+](https://img.shields.io/badge/iOS-17.0%2B-000000?logo=apple&logoColor=white)
