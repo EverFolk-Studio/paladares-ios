@@ -50,10 +50,15 @@ struct RestaurantListView: View {
                         BentoStatsHeader(
                             totalCount: restaurants.count,
                             repeatCount: restaurants.count { $0.verdict == .repeatVisit },
+                            wantToTryCount: restaurants.count { $0.verdict == .wantToTry },
                             isRepeatFilterActive: catalog.filter.selectedVerdict == .repeatVisit,
+                            isWantToTryFilterActive: catalog.filter.selectedVerdict == .wantToTry,
                             onTapTotal: { catalog.filter.selectedVerdict = nil },
                             onTapRepeat: {
                                 catalog.filter.selectedVerdict = (catalog.filter.selectedVerdict == .repeatVisit) ? nil : .repeatVisit
+                            },
+                            onTapWantToTry: {
+                                catalog.filter.selectedVerdict = (catalog.filter.selectedVerdict == .wantToTry) ? nil : .wantToTry
                             }
                         )
 
@@ -72,6 +77,7 @@ struct RestaurantListView: View {
                                     RestaurantRowView(restaurant: restaurant)
                                 }
                                 .buttonStyle(.plain)
+                                .paladaresParallax()
                                 .zIndex(Double(index))
                                 .contextMenu {
                                     Button {

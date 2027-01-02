@@ -110,6 +110,7 @@ struct LiquidGlassBackground: View {
 /// Translucent frosted content card modifier with specular highlight border.
 struct LiquidGlassContentCardModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     var cornerRadius: CGFloat = 20
 
     func body(content: Content) -> some View {
@@ -120,40 +121,55 @@ struct LiquidGlassContentCardModifier: ViewModifier {
             ? Color.black.opacity(0.32)
             : Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.06)
 
-        content
-            .background(.ultraThinMaterial, in: shape)
-            .background(fillTint, in: shape)
-            .overlay(
-                shape.stroke(borderTint, lineWidth: 1)
-            )
-            .shadow(color: shadowColor, radius: 14, x: 0, y: 6)
+        if reduceTransparency {
+            content
+                .background(Color(.secondarySystemGroupedBackground), in: shape)
+                .overlay(shape.stroke(borderTint, lineWidth: 1))
+                .shadow(color: shadowColor, radius: 10, x: 0, y: 4)
+        } else {
+            content
+                .background(.ultraThinMaterial, in: shape)
+                .background(fillTint, in: shape)
+                .overlay(
+                    shape.stroke(borderTint, lineWidth: 1)
+                )
+                .shadow(color: shadowColor, radius: 14, x: 0, y: 6)
+        }
     }
 }
 
 /// Interactive Liquid Glass control modifier with iOS 26 `glassEffect` and iOS 17+ fallback.
 struct LiquidGlassControlModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     var cornerRadius: CGFloat = 18
     var tint: Color?
     var isHighlighted: Bool = false
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        #if compiler(>=6.2)
-        if #available(iOS 26, *) {
-            if let tint, isHighlighted {
-                content
-                    .glassEffect(.regular.tint(tint.opacity(0.22)).interactive(), in: shape)
-            } else {
-                content
-                    .glassEffect(.regular.interactive(), in: shape)
-            }
+        if reduceTransparency {
+            let stroke = (isHighlighted ? (tint ?? .accentColor).opacity(0.65) : Color.primary.opacity(0.14))
+            content
+                .background(Color(.secondarySystemGroupedBackground), in: shape)
+                .overlay(shape.stroke(stroke, lineWidth: isHighlighted ? 1.5 : 1))
         } else {
+            #if compiler(>=6.2)
+            if #available(iOS 26, *) {
+                if let tint, isHighlighted {
+                    content
+                        .glassEffect(.regular.tint(tint.opacity(0.22)).interactive(), in: shape)
+                } else {
+                    content
+                        .glassEffect(.regular.interactive(), in: shape)
+                }
+            } else {
+                fallbackView(content: content, shape: shape)
+            }
+            #else
             fallbackView(content: content, shape: shape)
+            #endif
         }
-        #else
-        fallbackView(content: content, shape: shape)
-        #endif
     }
 
     @ViewBuilder
@@ -239,6 +255,30 @@ extension View {
 
     func liquidGlassControl(cornerRadius: CGFloat = 18, tint: Color? = nil, isHighlighted: Bool = false) -> some View {
         modifier(LiquidGlassControlModifier(cornerRadius: cornerRadius, tint: tint, isHighlighted: isHighlighted))
+    }
+}
+
+/// Subtle GPU-accelerated scroll parallax respecting Reduce Motion.
+struct PaladaresParallaxModifier: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content
+        } else {
+            content
+                .scrollTransition(.interactive, axis: .vertical) { view, phase in
+                    view
+                        .scaleEffect(1.0 - abs(phase.value) * 0.015)
+                        .offset(y: phase.value * -6)
+                }
+        }
+    }
+}
+
+extension View {
+    func paladaresParallax() -> some View {
+        modifier(PaladaresParallaxModifier())
     }
 
     func liquidGlassChip(tint: Color = .accentColor, isSelected: Bool) -> some View {
