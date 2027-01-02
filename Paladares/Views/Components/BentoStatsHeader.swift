@@ -11,7 +11,7 @@ struct BentoStatsHeader: View {
     var body: some View {
         #if compiler(>=6.2)
         if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: 12) {
+            GlassEffectContainer(spacing: DesignTokens.Spacing.xs) {
                 cardsRow
             }
         } else {
@@ -23,7 +23,7 @@ struct BentoStatsHeader: View {
     }
 
     private var cardsRow: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DesignTokens.Spacing.xs) {
             statCard(
                 title: "Visitados",
                 value: totalCount,
@@ -56,25 +56,25 @@ struct BentoStatsHeader: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Image(systemName: systemImage)
-                        .font(.subheadline.weight(.semibold))
+                        .font(PaladaresType.labelMeta.weight(.semibold))
                         .foregroundStyle(tint)
-                        .padding(7)
+                        .padding(DesignTokens.Spacing.xs)
                         .background(tint.opacity(0.16), in: Circle())
 
                     Spacer()
                 }
 
                 Text("\(value)")
-                    .font(.title.bold().monospacedDigit())
+                    .font(PaladaresType.heroMetric)
                     .foregroundStyle(.primary)
 
                 Text(title)
-                    .font(.caption.weight(.medium))
+                    .font(PaladaresType.labelMeta)
                     .foregroundStyle(.secondary)
             }
-            .padding(14)
+            .padding(DesignTokens.Spacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .liquidGlassControl(cornerRadius: 18, tint: tint, isHighlighted: isHighlighted)
+            .liquidGlassControl(cornerRadius: DesignTokens.Radius.sm, tint: tint, isHighlighted: isHighlighted)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

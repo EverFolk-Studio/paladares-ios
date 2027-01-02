@@ -27,6 +27,7 @@
 		405EA0DE88F97FA9825D3765 /* VerdictBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515DEF35D5A957AD2C9003ED /* VerdictBadge.swift */; };
 		4252EC41ACACF9AC34CBC577 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7926DD2AC203423D6FBD887F /* PrivacyInfo.xcprivacy */; };
 		4D0C5804306412B8DBA84A8B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60D8D9F3E36A28F108068C87 /* ContentView.swift */; };
+		4EB28B30D1FA35BDE5F52715 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57BAD4F46A3295145459A4DC /* DesignTokens.swift */; };
 		50249516B174C9F8981A3238 /* PlaceSearchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15E162F383891C0076B2EA0E /* PlaceSearchSheet.swift */; };
 		5B53F4EB4B549AD9F329B096 /* Restaurant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64687B03EB4BBC99D9B0F55E /* Restaurant.swift */; };
 		61D7089E46DD857C93D302CB /* SharedInboxStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E38DF75366A4FF068272F8E /* SharedInboxStore.swift */; };
@@ -124,6 +125,7 @@
 		515DEF35D5A957AD2C9003ED /* VerdictBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerdictBadge.swift; sourceTree = "<group>"; };
 		52FEBCC24BECF4E49C1017BC /* TipJarSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJarSheet.swift; sourceTree = "<group>"; };
 		555CF126BE05423474362337 /* LiquidGlassTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassTheme.swift; sourceTree = "<group>"; };
+		57BAD4F46A3295145459A4DC /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
 		60D8D9F3E36A28F108068C87 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		64687B03EB4BBC99D9B0F55E /* Restaurant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Restaurant.swift; sourceTree = "<group>"; };
 		66B98FD1BCD09401FBF09A0A /* ReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderService.swift; sourceTree = "<group>"; };
@@ -232,6 +234,7 @@
 			children = (
 				E90DBCCD13325995BD777CB7 /* AccountSheet.swift */,
 				60D8D9F3E36A28F108068C87 /* ContentView.swift */,
+				57BAD4F46A3295145459A4DC /* DesignTokens.swift */,
 				0B32FF6438A4A39FF3EEC2F7 /* FoodRouletteSheet.swift */,
 				555CF126BE05423474362337 /* LiquidGlassTheme.swift */,
 				15E162F383891C0076B2EA0E /* PlaceSearchSheet.swift */,
@@ -487,6 +490,7 @@
 				F67EE3409509429C74172E01 /* CloudMigrationService.swift in Sources */,
 				4D0C5804306412B8DBA84A8B /* ContentView.swift in Sources */,
 				B16796C5EE06F3EC3813946D /* DataLifecycleModule.swift in Sources */,
+				4EB28B30D1FA35BDE5F52715 /* DesignTokens.swift in Sources */,
 				0A978A7C16DB0B0488AE99A9 /* DiagnosticsMonitor.swift in Sources */,
 				25D70271034C9426DAD6E7EE /* DirectionsService.swift in Sources */,
 				706C66247A6D20FA37BC39C0 /* DisplayFormatters.swift in Sources */,

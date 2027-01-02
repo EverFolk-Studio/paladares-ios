@@ -45,7 +45,7 @@ struct RestaurantListView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: DesignTokens.Spacing.sm) {
                     if !restaurants.isEmpty {
                         BentoStatsHeader(
                             totalCount: restaurants.count,
@@ -91,11 +91,11 @@ struct RestaurantListView: View {
                                 }
                             }
                         }
-                        .padding(.top, 4)
+                        .padding(.top, DesignTokens.Spacing.micro)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, DesignTokens.Spacing.sm)
+                .padding(.vertical, DesignTokens.Spacing.xs)
             }
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .overlay(alignment: .bottomTrailing) {
@@ -268,9 +268,9 @@ struct RestaurantListView: View {
             showingTipJarSheet = true
         } label: {
             Image(systemName: "cup.and.saucer.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(PaladaresType.bodyData.weight(.semibold))
                 .foregroundStyle(.orange)
-                .frame(width: 44, height: 44)
+                .frame(width: DesignTokens.Size.floatingButton, height: DesignTokens.Size.floatingButton)
                 .background(.regularMaterial, in: Circle())
                 .overlay(
                     Circle()
@@ -279,8 +279,8 @@ struct RestaurantListView: View {
                 .shadow(color: .black.opacity(0.14), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
-        .padding(.trailing, 16)
-        .padding(.bottom, 14)
+        .padding(.trailing, DesignTokens.Spacing.sm)
+        .padding(.bottom, DesignTokens.Spacing.sm)
         .accessibilityLabel("Invitar a un café")
         .accessibilityHint("Abre las opciones voluntarias para apoyar a Paladares")
     }
