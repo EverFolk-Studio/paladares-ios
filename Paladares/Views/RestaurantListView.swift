@@ -97,7 +97,9 @@ struct RestaurantListView: View {
                 .padding(.horizontal, DesignTokens.Spacing.sm)
                 .padding(.vertical, DesignTokens.Spacing.xs)
             }
-            .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .background {
+                LiquidGlassBackground()
+            }
             .overlay(alignment: .bottomTrailing) {
                 floatingTipJarButton
             }

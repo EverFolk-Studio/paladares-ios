@@ -1,10 +1,70 @@
 import SwiftUI
 
-/// Airy apricot, sage, and cool-mist background for Paladares's Liquid Glass theme.
+/// Gradient Mesh + nocturnal ambient light background for Paladares.
 struct LiquidGlassBackground: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        ZStack {
+            if #available(iOS 18.0, *) {
+                MeshGradient(
+                    width: 3,
+                    height: 3,
+                    points: [
+                        [0.0, 0.0], [0.5, 0.0], [1.0, 0.0],
+                        [0.0, 0.5], [0.52, 0.45], [1.0, 0.5],
+                        [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]
+                    ],
+                    colors: meshColors
+                )
+            } else {
+                fallbackGradients
+            }
+
+            if colorScheme == .dark {
+                // Nocturnal ambient light: dark perimeter vignette + subtle top specular glow
+                RadialGradient(
+                    colors: [.clear, Color.black.opacity(0.38)],
+                    center: .center,
+                    startRadius: 120,
+                    endRadius: 520
+                )
+
+                LinearGradient(
+                    colors: [Color.white.opacity(0.05), .clear],
+                    startPoint: .top,
+                    endPoint: UnitPoint(x: 0.5, y: 0.28)
+                )
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    private var meshColors: [Color] {
+        if colorScheme == .dark {
+            let base = Color(red: 0.047, green: 0.059, blue: 0.078)
+            let mid = Color(red: 0.067, green: 0.082, blue: 0.106)
+            let warmAmber = Color(red: 0.24, green: 0.14, blue: 0.09)
+            let sageNight = Color(red: 0.09, green: 0.20, blue: 0.15)
+            return [
+                warmAmber, mid, sageNight,
+                mid, base, mid,
+                base, base, Color(red: 0.039, green: 0.047, blue: 0.063)
+            ]
+        } else {
+            let base = Color(red: 0.949, green: 0.961, blue: 0.965)
+            let apricot = Color(red: 0.996, green: 0.929, blue: 0.875)
+            let sage = Color(red: 0.878, green: 0.945, blue: 0.902)
+            let mist = Color(red: 0.914, green: 0.941, blue: 0.965)
+            return [
+                apricot, base, sage,
+                base, mist, base,
+                mist, base, base
+            ]
+        }
+    }
+
+    private var fallbackGradients: some View {
         ZStack {
             LinearGradient(
                 colors: colorScheme == .dark
@@ -23,7 +83,7 @@ struct LiquidGlassBackground: View {
             RadialGradient(
                 colors: [
                     (colorScheme == .dark
-                        ? Color(red: 0.42, green: 0.24, blue: 0.14).opacity(0.28)
+                        ? Color(red: 0.42, green: 0.24, blue: 0.14).opacity(0.24)
                         : Color(red: 1.0, green: 0.910, blue: 0.839).opacity(0.88)),
                     .clear
                 ],
@@ -35,7 +95,7 @@ struct LiquidGlassBackground: View {
             RadialGradient(
                 colors: [
                     (colorScheme == .dark
-                        ? Color(red: 0.12, green: 0.30, blue: 0.22).opacity(0.26)
+                        ? Color(red: 0.12, green: 0.30, blue: 0.22).opacity(0.22)
                         : Color(red: 0.863, green: 0.937, blue: 0.886).opacity(0.88)),
                     .clear
                 ],
@@ -44,7 +104,6 @@ struct LiquidGlassBackground: View {
                 endRadius: 340
             )
         }
-        .ignoresSafeArea()
     }
 }
 
